@@ -1,4 +1,35 @@
 
+      - name: Prepare distribution files
+        shell: bash
+        run: |
+          mkdir -p dist/WinCaptureStream2
+
+          mv build/CaptureStream2.exe dist/WinCaptureStream2/
+
+          cp ./CaptureStream2/qss_files/stylesheet-win.qss \
+             dist/WinCaptureStream2/
+
+          cp -r ./CaptureStream2/qss_files/License \
+             dist/WinCaptureStream2/
+
+          wget -qO ffmpeg.zip \
+            https://github.com/CSReviser/ffmpeg-build/releases/download/9.0.2/ffmpeg-9.0.2-windows-x64-static.zip
+
+          7z e ffmpeg.zip ffmpeg.exe \
+            -o./dist/WinCaptureStream2/
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CaptureStream2-x64
+          path: dist/WinCaptureStream2/
+
+
+
+
+
+
+
 
 
 ; ============================================
