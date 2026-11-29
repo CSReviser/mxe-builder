@@ -1,4 +1,73 @@
 
+./dist-x64/CaptureStream2.exe
+./dist-x64/License/Qt/lgpl-2.1.txt
+./dist-x64/License/ffmpeg/COPYING.GPLv2
+./dist-x64/License/ffmpeg/COPYING.GPLv3
+./dist-x64/License/ffmpeg/COPYING.LGPLv2.1
+./dist-x64/License/ffmpeg/LICENSE
+./dist-x64/License/ffmpeg/licenses/bzip2.txt
+./dist-x64/License/ffmpeg/licenses/fontconfig.txt
+./dist-x64/License/ffmpeg/licenses/freetype.txt
+./dist-x64/License/ffmpeg/licenses/frei0r.txt
+./dist-x64/License/ffmpeg/licenses/gnutls.txt
+./dist-x64/License/ffmpeg/licenses/lame.txt
+./dist-x64/License/ffmpeg/licenses/libass.txt
+./dist-x64/License/ffmpeg/licenses/libbluray.txt
+./dist-x64/License/ffmpeg/licenses/libcaca.txt
+./dist-x64/License/ffmpeg/licenses/libgsm.txt
+./dist-x64/License/ffmpeg/licenses/libiconv.txt
+./dist-x64/License/ffmpeg/licenses/libilbc.txt
+./dist-x64/License/ffmpeg/licenses/libmodplug.txt
+./dist-x64/License/ffmpeg/licenses/libtheora.txt
+./dist-x64/License/ffmpeg/licenses/libvorbis.txt
+./dist-x64/License/ffmpeg/licenses/libvpx.txt
+./dist-x64/License/ffmpeg/licenses/opencore-amr.txt
+./dist-x64/License/ffmpeg/licenses/openjpeg.txt
+./dist-x64/License/ffmpeg/licenses/opus.txt
+./dist-x64/License/ffmpeg/licenses/rtmpdump.txt
+./dist-x64/License/ffmpeg/licenses/schroedinger.txt
+./dist-x64/License/ffmpeg/licenses/soxr.txt
+./dist-x64/License/ffmpeg/licenses/speex.txt
+./dist-x64/License/ffmpeg/licenses/twolame.txt
+./dist-x64/License/ffmpeg/licenses/vo-aacenc.txt
+./dist-x64/License/ffmpeg/licenses/vo-amrwbenc.txt
+./dist-x64/License/ffmpeg/licenses/x264.txt
+./dist-x64/License/ffmpeg/licenses/xavs.txt
+./dist-x64/License/ffmpeg/licenses/xvid.txt
+./dist-x64/License/ffmpeg/licenses/zlib.txt
+./dist-x64/ffmpeg.exe
+./dist-x64/stylesheet-win.qss
+./installer/installer.nsi
+=== dist-x64 ===
+total 125808
+drwxr-xr-x 3 runner runner     4096 Nov 29 23:12 .
+drwxr-xr-x 7 runner runner     4096 Nov 29 23:12 ..
+-rw-r--r-- 1 runner runner 83873367 Nov 29 23:12 CaptureStream2.exe
+drwxr-xr-x 4 runner runner     4096 Nov 29 23:12 License
+-rw-r--r-- 1 runner runner 44930560 Nov 29 23:12 ffmpeg.exe
+-rw-r--r-- 1 runner runner     4732 Nov 29 23:12 stylesheet-win.qss
+
+
+Run makensis \
+Command line defined: "VERSION=0.0.12"
+Command line defined: "INPUT_DIR=dist-x64"
+Command line defined: "X64"
+Processing config: /etc/nsisconf.nsh
+Processing script file: "CaptureStream2/installer/installer.nsi" (UTF8)
+File: "dist-x64\*" -> no files found.
+Usage: File [/nonfatal] [/a] ([/r] [/x filespec [...]] filespec [...] |
+   /oname=outfile one_file_only)
+Error in script "CaptureStream2/installer/installer.nsi" on line 46 -- aborting creation process
+Error: Process completed with exit code 1.
+
+
+
+
+
+
+
+
+
       - name: Inspect downloaded files
         run: |
           echo "=== Workspace ==="
