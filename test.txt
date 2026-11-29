@@ -1,4 +1,30 @@
 
+      - name: Inspect downloaded files
+        run: |
+          echo "=== Workspace ==="
+          pwd
+
+          echo "=== Downloaded files ==="
+          find . -maxdepth 5 -type f | sort
+
+          echo "=== dist-x64 ==="
+          ls -la dist-x64 || true
+
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CaptureStream2-x64
+          path: dist/WinCaptureStream2/
+
+      - name: Download x64 build
+        uses: actions/download-artifact@v4
+        with:
+          name: CaptureStream2-x64
+          path: dist-x64/WinCaptureStream2
+
+
+
 
 Run makensis \
 Command line defined: "VERSION=0.0.6"
