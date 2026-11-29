@@ -1,4 +1,174 @@
 
+
+
+; ============================================
+; CaptureStream2 Installer
+; ============================================
+
+!ifndef VERSION
+    !define VERSION "dev"
+!endif
+
+!ifndef INPUT_DIR
+    !define INPUT_DIR "dist"
+!endif
+
+; アーキテクチャ
+!ifdef X64
+    !define ARCH "x64"
+    !define REGVIEW 64
+    !define INSTALL_DIR "$PROGRAMFILES64\CaptureStream2"
+!else
+    !define ARCH "x86"
+    !define REGVIEW 32
+    !define INSTALL_DIR "$PROGRAMFILES32\CaptureStream2"
+!endif
+
+Name "CaptureStream2 ${VERSION}"
+
+OutFile "CaptureStream2-${ARCH}-Setup.exe"
+
+InstallDir "${INSTALL_DIR}"
+
+RequestExecutionLevel admin
+
+SetCompressor /SOLID lzma
+
+SetRegView ${REGVIEW}
+
+; ============================================
+; Installer
+; ============================================
+
+Section "Install"
+
+    SetShellVarContext all
+
+    SetOutPath "$INSTDIR"
+
+    ; アプリケーションファイル
+    File /r "${INPUT_DIR}\*"
+
+    ; アンインストーラー
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+    ; スタートメニュー
+    CreateDirectory "$SMPROGRAMS\CaptureStream2"
+
+    CreateShortcut \
+        "$SMPROGRAMS\CaptureStream2\CaptureStream2.lnk" \
+        "$INSTDIR\CaptureStream2.exe"
+
+    CreateShortcut \
+        "$SMPROGRAMS\CaptureStream2\Uninstall.lnk" \
+        "$INSTDIR\Uninstall.exe"
+
+    ; アンインストール情報
+    WriteRegStr HKLM \
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaptureStream2" \
+        "DisplayName" "CaptureStream2"
+
+    WriteRegStr HKLM \
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaptureStream2" \
+        "DisplayVersion" "${VERSION}"
+
+    WriteRegStr HKLM \
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaptureStream2" \
+        "InstallLocation" "$INSTDIR"
+
+    WriteRegStr HKLM \
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaptureStream2" \
+        "UninstallString" '"$INSTDIR\Uninstall.exe"'
+
+SectionEnd
+
+; ============================================
+; Uninstaller
+; ============================================
+
+Section "Uninstall"
+
+    SetShellVarContext all
+
+    Delete "$SMPROGRAMS\CaptureStream2\CaptureStream2.lnk"
+    Delete "$SMPROGRAMS\CaptureStream2\Uninstall.lnk"
+
+    RMDir "$SMPROGRAMS\CaptureStream2"
+
+    DeleteRegKey HKLM \
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\CaptureStream2"
+
+    Delete "$INSTDIR\Uninstall.exe"
+
+    RMDir /r "$INSTDIR"
+
+SectionEnd
+
+
+
+
+  installer:
+    needs: [win_build, win32_build]
+    runs-on: ubuntu-latest
+
+    env:
+      APP_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('0.0.{0}', github.run_number) }}
+
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v6
+
+      # x64成果物を取得
+      - name: Download x64 build
+        uses: actions/download-artifact@v4
+        with:
+          name: CaptureStream2-x64
+          path: dist-x64
+
+      # x86成果物を取得
+      - name: Download x86 build
+        uses: actions/download-artifact@v4
+        with:
+          name: CaptureStream2-x86
+          path: dist-x86
+
+      # NSISインストール
+      - name: Install NSIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+
+      # x64インストーラー
+      - name: Build x64 installer
+        run: |
+          makensis \
+            -DVERSION="${APP_VERSION}" \
+            -DINPUT_DIR="dist-x64" \
+            -DX64 \
+            installer/installer.nsi
+
+      # x86インストーラー
+      - name: Build x86 installer
+        run: |
+          makensis \
+            -DVERSION="${APP_VERSION}" \
+            -DINPUT_DIR="dist-x86" \
+            installer/installer.nsi
+
+      # インストーラーをアップロード
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: CaptureStream2-Installers
+          path: |
+            CaptureStream2-x64-Setup.exe
+            CaptureStream2-x86-Setup.exe
+
+
+
+
+
+
 - name: Build app in MXE container
   run: |
     docker run --rm -v ${{ github.workspace }}:/work -w /work my-mxe-image \
