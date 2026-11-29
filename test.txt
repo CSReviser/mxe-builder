@@ -1,4 +1,23 @@
 
+- name: Build app in MXE container
+  run: |
+    docker run --rm -v ${{ github.workspace }}:/work -w /work my-mxe-image \
+      bash -c "x86_64-w64-mingw32.static-qmake-qt6 && make -j$(nproc)"
+
+- name: Install NSIS
+  run: sudo apt-get update && sudo apt-get install -y nsis
+
+- name: Build installer
+  run: makensis -DVERSION=${{ github.ref_name }} installer.nsi
+
+- uses: actions/upload-artifact@v4
+  with:
+    name: installer
+    path: MyApp-Setup.exe
+
+
+
+
 
 
 qDebug() << "fileNames:" << fileNames;
