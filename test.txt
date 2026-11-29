@@ -5,18 +5,21 @@ Run makensis \
     -DVERSION="${APP_VERSION}" \
     -DINPUT_DIR="dist-x64" \
     -DX64 \
-    installer/installer.nsi
+    CaptureStream2/installer/installer.nsi
   shell: /usr/bin/bash -e {0}
   env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     QT_VERSION: 6.12.1
-    APP_VERSION: 0.0.2
-Command line defined: "VERSION=0.0.2"
+    APP_VERSION: 0.0.5
+Command line defined: "VERSION=0.0.5"
 Command line defined: "INPUT_DIR=dist-x64"
 Command line defined: "X64"
 Processing config: /etc/nsisconf.nsh
-Can't open script "installer/installer.nsi"
+Processing script file: "CaptureStream2/installer/installer.nsi" (UTF8)
+Error: command SetRegView not valid outside Section or Function
+Error in script "CaptureStream2/installer/installer.nsi" on line 34 -- aborting creation process
 Error: Process completed with exit code 1.
+
 
 
 
