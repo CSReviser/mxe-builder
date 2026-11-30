@@ -1,5 +1,37 @@
 
 
+!ifndef OUTPUT_DIR
+    !define OUTPUT_DIR "."
+!endif
+
+OutFile "${OUTPUT_DIR}/CaptureStream2-${ARCH}-Setup.exe"
+
+
+- name: Prepare installer directory
+  run: mkdir -p dist-installers
+
+-DOUTPUT_DIR="${GITHUB_WORKSPACE}/dist-installers"
+
+
+- name: Inspect installers
+  run: |
+    echo "=== Generated installers ==="
+    ls -lh dist-installers/
+
+    test -f dist-installers/CaptureStream2-x64-Setup.exe
+    test -f dist-installers/CaptureStream2-x86-Setup.exe
+
+
+- name: Upload installers
+  uses: actions/upload-artifact@v4
+  with:
+    name: CaptureStream2-Installers
+    path: dist-installers/*.exe
+    if-no-files-found: error
+
+
+
+
 Run echo "=== Current directory ==="
 === Current directory ===
 /home/runner/work/cs2-builder/cs2-builder
