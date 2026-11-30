@@ -1,4 +1,21 @@
 
+Run makensis \
+  makensis \
+    -DVERSION="${APP_VERSION}" \
+    -DINPUT_DIR="${GITHUB_WORKSPACE}/dist-x64" \
+    -DX64 \
+    installer/installer.nsi
+  shell: /usr/bin/bash -e {0}
+  env:
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    QT_VERSION: 6.12.1
+    APP_VERSION: 0.0.18
+Command line defined: "VERSION=0.0.18"
+Command line defined: "INPUT_DIR=/home/runner/work/cs2-builder/cs2-builder/dist-x64"
+Command line defined: "X64"
+Processing config: /etc/nsisconf.nsh
+Can't open script "installer/installer.nsi"
+Error: Process completed with exit code 1.
 
       - name: Check installer paths
         run: |
