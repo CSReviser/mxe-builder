@@ -1,5 +1,29 @@
 
 
+Run actions/upload-artifact@v4
+  with:
+    name: CaptureStream2-Installers
+    path: CaptureStream2-x64-Setup.exe
+  CaptureStream2-x86-Setup.exe
+  
+    if-no-files-found: warn
+    compression-level: 6
+    overwrite: false
+    include-hidden-files: false
+  env:
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    QT_VERSION: 6.12.1
+    APP_VERSION: 0.0.21
+(node:2537) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Multiple search paths detected. Calculating the least common ancestor of all paths
+The least common ancestor is /home/runner/work/cs2-builder/cs2-builder. This will be the root directory of the artifact
+Warning: No files were found with the provided path: CaptureStream2-x64-Setup.exe
+CaptureStream2-x86-Setup.exe. No artifacts will be uploaded.
+
+
+
+
       - name: Build x86 installer
         run: |
           echo "=== Current directory ==="
