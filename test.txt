@@ -1,5 +1,43 @@
 
 
+Run echo "=== Current directory ==="
+=== Current directory ===
+/home/runner/work/cs2-builder/cs2-builder
+=== Installer files ===
+/home/runner/work/cs2-builder/cs2-builder/installer/CaptureStream2-x64-Setup.exe
+/home/runner/work/cs2-builder/cs2-builder/installer/CaptureStream2-x86-Setup.exe
+=== Root directory ===
+total 60K
+drwxr-xr-x  9 runner runner 4.0K Nov 30 05:49 .
+drwxr-xr-x  3 runner runner 4.0K Nov 30 05:49 ..
+drwxr-xr-x  7 runner runner 4.0K Nov 30 05:49 .git
+drwxr-xr-x  3 runner runner 4.0K Nov 30 05:49 .github
+drwxr-xr-x 10 runner runner 4.0K Nov 30 05:49 CaptureStream2
+-rw-r--r--  1 runner runner  18K Nov 30 05:49 LICENSE
+-rw-r--r--  1 runner runner   13 Nov 30 05:49 README.md
+drwxr-xr-x  2 runner runner 4.0K Nov 30 05:49 dist-installers
+drwxr-xr-x  3 runner runner 4.0K Nov 30 05:49 dist-x64
+drwxr-xr-x  3 runner runner 4.0K Nov 30 05:49 dist-x86
+drwxr-xr-x  2 runner runner 4.0K Nov 30 05:50 installer
+
+Run actions/upload-artifact@v4
+  with:
+    name: CaptureStream2-Installers
+    path: dist-installers/*.exe
+    if-no-files-found: error
+    compression-level: 6
+    overwrite: false
+    include-hidden-files: false
+  env:
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    QT_VERSION: 6.12.1
+    APP_VERSION: 0.0.22
+(node:2552) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Error: No files were found with the provided path: dist-installers/*.exe. No artifacts will be uploaded.
+
+
+
       - name: Inspect installers
         run: |
           echo "=== Current directory ==="
