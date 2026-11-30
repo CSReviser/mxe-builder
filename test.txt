@@ -1,4 +1,59 @@
 
+
+      - name: Check installer paths
+        run: |
+          echo "=== Current directory ==="
+          pwd
+
+          echo "=== Workspace ==="
+          echo "$GITHUB_WORKSPACE"
+
+          echo "=== dist-x64 absolute path ==="
+          realpath dist-x64
+
+          echo "=== Check files ==="
+          ls -la "$GITHUB_WORKSPACE/dist-x64"
+
+          echo "=== Check executable ==="
+          test -f "$GITHUB_WORKSPACE/dist-x64/CaptureStream2.exe" \
+            && echo "EXE exists" \
+            || echo "EXE NOT FOUND"
+
+          echo "=== Check license ==="
+          find "$GITHUB_WORKSPACE/dist-x64/License" -type f | head -20
+
+
+      - name: Build x64 installer
+        run: |
+          makensis \
+            -DVERSION="${APP_VERSION}" \
+            -DINPUT_DIR="${GITHUB_WORKSPACE}/dist-x64" \
+            -DX64 \
+            installer/installer.nsi
+
+
+Section "Install"
+
+    SetRegView ${REGVIEW}
+    SetShellVarContext all
+
+    SetOutPath "$INSTDIR"
+
+    File "${INPUT_DIR}\CaptureStream2.exe"
+    File "${INPUT_DIR}\ffmpeg.exe"
+    File "${INPUT_DIR}\stylesheet-win.qss"
+
+    SetOutPath "$INSTDIR\License"
+
+    File /r "${INPUT_DIR}\License\*"
+
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+    ; 以下省略
+
+SectionEnd
+
+
 Run makensis \
   makensis \
     -DVERSION="${APP_VERSION}" \
