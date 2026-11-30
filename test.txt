@@ -1,4 +1,23 @@
 
+
+      - name: Build x86 installer
+        run: |
+          echo "=== Current directory ==="
+          pwd
+
+          echo "=== Installer script ==="
+          ls -la "${GITHUB_WORKSPACE}/installer/installer.nsi"
+
+          echo "=== x86 files ==="
+          ls -la "${GITHUB_WORKSPACE}/dist-x86"
+
+          makensis \
+            -DVERSION="${APP_VERSION}" \
+            -DINPUT_DIR="${GITHUB_WORKSPACE}/dist-x86" \
+            "${GITHUB_WORKSPACE}/installer/installer.nsi"
+
+
+
 Run makensis \
   makensis \
     -DVERSION="${APP_VERSION}" \
