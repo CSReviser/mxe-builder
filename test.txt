@@ -1,4 +1,15 @@
 
+
+SetOutPath "$INSTDIR"
+
+File "${INPUT_DIR}\CaptureStream2.exe"
+File "${INPUT_DIR}\ffmpeg.exe"
+File "${INPUT_DIR}\stylesheet-win.qss"
+
+SetOutPath "$INSTDIR\License"
+File /r "${INPUT_DIR}\License\*.*"
+
+
 ./dist-x64/CaptureStream2.exe
 ./dist-x64/License/Qt/lgpl-2.1.txt
 ./dist-x64/License/ffmpeg/COPYING.GPLv2
