@@ -1,5 +1,61 @@
 
 
+      - name: Inspect installers
+        run: |
+          echo "=== Current directory ==="
+          pwd
+
+          echo "=== Installer files ==="
+          find "${GITHUB_WORKSPACE}" -type f \
+            -name "CaptureStream2-*-Setup.exe" -print
+
+          echo "=== Root directory ==="
+          ls -lah "${GITHUB_WORKSPACE}"
+
+
+!ifndef OUTPUT_DIR
+    !define OUTPUT_DIR "."
+!endif
+
+OutFile "${OUTPUT_DIR}/CaptureStream2-${ARCH}-Setup.exe"
+
+
+
+      - name: Prepare installer directory
+        run: mkdir -p dist-installers
+
+
+      - name: Build x64 installer
+        run: |
+          makensis \
+            -DVERSION="${APP_VERSION}" \
+            -DINPUT_DIR="${GITHUB_WORKSPACE}/dist-x64" \
+            -DOUTPUT_DIR="${GITHUB_WORKSPACE}/dist-installers" \
+            -DX64 \
+            "${GITHUB_WORKSPACE}/installer/installer.nsi"
+
+
+      - name: Build x86 installer
+        run: |
+          makensis \
+            -DVERSION="${APP_VERSION}" \
+            -DINPUT_DIR="${GITHUB_WORKSPACE}/dist-x86" \
+            -DOUTPUT_DIR="${GITHUB_WORKSPACE}/dist-installers" \
+            "${GITHUB_WORKSPACE}/installer/installer.nsi"
+
+
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: CaptureStream2-Installers
+          path: dist-installers/*.exe
+          if-no-files-found: error
+
+
+
+
+
 Run actions/upload-artifact@v4
   with:
     name: CaptureStream2-Installers
