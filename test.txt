@@ -1,5 +1,151 @@
 
 
+void MainWindow::showLatestVersion(
+    const QString& latestVersion)
+{
+    // 現在のバージョン
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    // バージョン比較
+    if (latestVersion == currentVersion) {
+        return;
+    }
+
+    // 新しいバージョンがある場合だけ表示
+    statusBar()->showMessage(
+        QStringLiteral("最新バージョン: %1")
+            .arg(latestVersion)
+    );
+
+    statusBar()->setStyleSheet(
+        "QStatusBar { color: red; }"
+    );
+}
+
+
+#include <QLabel>
+
+private:
+    QLabel* m_latestVersionLabel = nullptr;
+
+    void setupLatestVersionLabel();
+    void showLatestVersion(const QString& latestVersion);
+
+
+
+void MainWindow::setupLatestVersionLabel()
+{
+    m_latestVersionLabel = new QLabel(this);
+
+    m_latestVersionLabel->setAlignment(
+        Qt::AlignLeft | Qt::AlignVCenter
+    );
+
+    m_latestVersionLabel->setStyleSheet(
+        "QLabel {"
+        "    color: red;"
+        "    font-weight: bold;"
+        "    padding-left: 5px;"
+        "}"
+    );
+
+    m_latestVersionLabel->clear();
+
+    // 左側に配置し、残りの幅を使用
+    statusBar()->addWidget(m_latestVersionLabel, 1);
+}
+
+
+void MainWindow::showLatestVersion(
+    const QString& latestVersion)
+{
+    if (latestVersion.isEmpty()) {
+        m_latestVersionLabel->clear();
+        return;
+    }
+
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
+        m_latestVersionLabel->clear();
+        return;
+    }
+
+    m_latestVersionLabel->setText(
+        QStringLiteral("最新バージョン: %1")
+            .arg(latestVersion)
+    );
+}
+
+
+
+#include <QVersionNumber>
+#include <QRegularExpression>
+
+int MainWindow::compareVersions(
+    const QString& version1,
+    const QString& version2)
+{
+    auto normalize = [](QString version) {
+
+        version.remove(
+            QRegularExpression("^[vV]")
+        );
+
+        version.replace('/', '.');
+        version.replace('-', '.');
+
+        return version;
+    };
+
+    const QVersionNumber v1 =
+        QVersionNumber::fromString(normalize(version1));
+
+    const QVersionNumber v2 =
+        QVersionNumber::fromString(normalize(version2));
+
+    if (v1.isNull() || v2.isNull()) {
+        qWarning() << "Invalid version:"
+                   << version1 << version2;
+        return 0;
+    }
+
+    return QVersionNumber::compare(v1, v2);
+}
+
+
+connect(
+    &m_latestVersionChecker,
+    &LatestVersionChecker::finished,
+    this,
+    [this](bool success) {
+
+        if (!success) {
+            qDebug() << "Latest version check failed";
+            return;
+        }
+
+        showLatestVersion(
+            m_latestVersionChecker.latestVersion()
+        );
+    }
+);
+
+
+QTimer::singleShot(
+    1000,
+    this,
+    [this]() {
+        m_latestVersionChecker.request();
+    }
+);
+
+
+
+
+
 networkclient.h
 QNetworkReply* get(const QUrl& url);
 QNetworkReply* get(const QNetworkRequest& request);
