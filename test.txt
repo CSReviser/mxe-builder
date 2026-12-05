@@ -1,4 +1,83 @@
 
+#include <QPushButton>
+private:
+    QPushButton* m_latestVersionButton = nullptr;
+
+
+
+
+void MainWindow::setupLatestVersionLabel()
+{
+    m_latestVersionButton = new QPushButton(this);
+
+    m_latestVersionButton->setFlat(true);
+    m_latestVersionButton->setCursor(Qt::PointingHandCursor);
+    m_latestVersionButton->setFocusPolicy(Qt::NoFocus);
+
+    m_latestVersionButton->setStyleSheet(
+        "QPushButton {"
+        "    color: red;"
+        "    font-weight: bold;"
+        "    text-decoration: underline;"
+        "    border: none;"
+        "    background: transparent;"
+        "    padding-left: 5px;"
+        "}"
+        "QPushButton:hover {"
+        "    color: darkred;"
+        "}"
+    );
+
+    m_latestVersionButton->hide();
+
+    statusBar()->addWidget(m_latestVersionButton, 1);
+
+    connect(
+        m_latestVersionButton,
+        &QPushButton::clicked,
+        this,
+        []() {
+            QDesktopServices::openUrl(
+                QUrl(
+                    "https://github.com/"
+                    "CSReviser/CaptureStream2/releases/latest"
+                )
+            );
+        }
+    );
+}
+
+
+#include <QDesktopServices>
+#include <QUrl>
+
+void MainWindow::showLatestVersion(
+    const QString& latestVersion)
+{
+    if (latestVersion.isEmpty()) {
+        m_latestVersionButton->hide();
+        return;
+    }
+
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
+        m_latestVersionButton->hide();
+        return;
+    }
+
+    m_latestVersionButton->setText(
+        QStringLiteral("最新バージョン: %1")
+            .arg(latestVersion)
+    );
+
+    m_latestVersionButton->show();
+}
+
+
+
+
 
 void MainWindow::setupLatestVersionLabel()
 {
