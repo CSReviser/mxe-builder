@@ -1,4 +1,37 @@
 
+void MainWindow::setupLatestVersionLabel()
+{
+    m_latestVersionButton = new QPushButton(
+        QStringLiteral("クリックテスト"), this
+    );
+
+    m_latestVersionButton->setGeometry(
+        20, 20, 200, 40
+    );
+
+    m_latestVersionButton->setCursor(
+        Qt::PointingHandCursor
+    );
+
+    m_latestVersionButton->setStyleSheet(
+        "QPushButton {"
+        "    color: red;"
+        "    background-color: yellow;"
+        "    border: 2px solid blue;"
+        "}"
+    );
+
+    connect(
+        m_latestVersionButton,
+        &QPushButton::clicked,
+        this,
+        []() {
+            qDebug() << "Button clicked";
+        }
+    );
+}
+
+
 
 void MainWindow::setupLatestVersionLabel()
 {
