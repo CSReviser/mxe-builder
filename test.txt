@@ -1,4 +1,36 @@
 
+
+void MainWindow::setupLatestVersionLabel()
+{
+    m_latestVersionButton = new QPushButton(
+        QStringLiteral("クリックテスト"), statusBar()
+    );
+
+    m_latestVersionButton->setEnabled(true);
+    m_latestVersionButton->setCursor(Qt::PointingHandCursor);
+    m_latestVersionButton->setMouseTracking(true);
+
+    m_latestVersionButton->setStyleSheet(
+        "QPushButton {"
+        "    color: red;"
+        "    background-color: yellow;"
+        "    border: 2px solid blue;"
+        "    padding: 5px;"
+        "}"
+    );
+
+    statusBar()->addPermanentWidget(m_latestVersionButton);
+
+    connect(
+        m_latestVersionButton,
+        &QPushButton::clicked,
+        this,
+        []() {
+            qDebug() << "Latest version button clicked";
+        }
+    );
+}
+
 #include <QPushButton>
 private:
     QPushButton* m_latestVersionButton = nullptr;
