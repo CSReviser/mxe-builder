@@ -1,5 +1,112 @@
 
 
+void MainWindow::setupLatestVersionLabel()
+{
+    m_latestVersionLabel = new QLabel(this);
+
+    m_latestVersionLabel->setAlignment(
+        Qt::AlignLeft | Qt::AlignVCenter
+    );
+
+    m_latestVersionLabel->setTextInteractionFlags(
+        Qt::TextBrowserInteraction
+    );
+
+    m_latestVersionLabel->setCursor(
+        Qt::PointingHandCursor
+    );
+
+    m_latestVersionLabel->setStyleSheet(
+        "QLabel {"
+        "    color: red;"
+        "    font-weight: bold;"
+        "    padding-left: 5px;"
+        "}"
+        "QLabel:hover {"
+        "    text-decoration: underline;"
+        "}"
+    );
+
+    m_latestVersionLabel->clear();
+
+    statusBar()->addWidget(m_latestVersionLabel, 1);
+
+    connect(
+        m_latestVersionLabel,
+        &QLabel::linkActivated,
+        this,
+        [](const QString& url) {
+            QDesktopServices::openUrl(QUrl(url));
+        }
+    );
+}
+
+
+void MainWindow::setupLatestVersionLabel()
+{
+    m_latestVersionLabel = new QLabel(this);
+
+    m_latestVersionLabel->setAlignment(
+        Qt::AlignLeft | Qt::AlignVCenter
+    );
+
+    m_latestVersionLabel->setTextFormat(Qt::RichText);
+
+    m_latestVersionLabel->setTextInteractionFlags(
+        Qt::LinksAccessibleByMouse
+    );
+
+    m_latestVersionLabel->setOpenExternalLinks(true);
+
+    m_latestVersionLabel->setStyleSheet(
+        "QLabel {"
+        "    font-weight: bold;"
+        "    padding-left: 5px;"
+        "}"
+    );
+
+    m_latestVersionLabel->clear();
+
+    statusBar()->addWidget(m_latestVersionLabel, 1);
+}
+
+
+void MainWindow::showLatestVersion(
+    const QString& latestVersion)
+{
+    if (latestVersion.isEmpty()) {
+        m_latestVersionLabel->clear();
+        return;
+    }
+
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
+        m_latestVersionLabel->clear();
+        return;
+    }
+
+    const QString text =
+        QStringLiteral("最新バージョン: %1")
+            .arg(latestVersion.toHtmlEscaped());
+
+    const QString html =
+        QStringLiteral(
+            "<a href=\"https://github.com/"
+            "CSReviser/CaptureStream2/releases/latest\" "
+            "style=\"color:red; text-decoration:underline;\">"
+            "%1"
+            "</a>"
+        ).arg(text);
+
+    m_latestVersionLabel->setText(html);
+}
+
+
+
+
+
 void MainWindow::showLatestVersion(
     const QString& latestVersion)
 {
