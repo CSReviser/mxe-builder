@@ -1,4 +1,98 @@
 
+private:
+    QAction* m_updateAction = nullptr;
+
+#include <QAction>
+
+
+void MainWindow::setupUpdateMenu()
+{
+    m_updateAction = new QAction(
+        QStringLiteral("Update"), this
+    );
+
+    m_updateAction->setVisible(false);
+
+    m_updateAction->setToolTip(
+        QStringLiteral("新しいバージョンが公開されています")
+    );
+
+    m_updateAction->setMenuRole(QAction::NoRole);
+
+    m_updateAction->setFont(
+        QFont(QString(), -1, QFont::Bold)
+    );
+
+    menuBar()->addAction(m_updateAction);
+
+    connect(
+        m_updateAction,
+        &QAction::triggered,
+        this,
+        []() {
+            QDesktopServices::openUrl(
+                QUrl(
+                    "https://github.com/"
+                    "CSReviser/CaptureStream2/releases/latest"
+                )
+            );
+        }
+    );
+}
+
+
+#include <QAction>
+#include <QDesktopServices>
+#include <QFont>
+#include <QMenuBar>
+#include <QUrl>
+
+void MainWindow::showLatestVersion(
+    const QString& latestVersion)
+{
+    if (latestVersion.isEmpty()) {
+        m_latestVersionLabel->clear();
+        m_updateAction->setVisible(false);
+        return;
+    }
+
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
+        m_latestVersionLabel->clear();
+        m_updateAction->setVisible(false);
+        return;
+    }
+
+    // StatusBarの表示
+    m_latestVersionLabel->setText(
+        QStringLiteral("最新バージョン: %1")
+            .arg(latestVersion)
+    );
+
+    // Updateメニューを表示
+    m_updateAction->setVisible(true);
+
+    m_updateAction->setToolTip(
+        QStringLiteral("最新バージョン %1 が公開されています")
+            .arg(latestVersion)
+    );
+}
+
+
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent)
+{
+    // 既存の初期化処理
+
+    setupLatestVersionLabel();
+    setupUpdateMenu();
+
+    // 既存の非同期バージョン取得処理
+}
+
+
 
 void MainWindow::setupLatestVersionLabel()
 {
