@@ -1,4 +1,45 @@
 
+-- Found WrapAtomic: TRUE
+CMake Warning (policy) at CMakeLists.txt:106 (add_custom_command):
+  COMMENT requires exactly one argument, but multiple values or COMMENT
+  keywords have been given.
+
+  Policy CMP0175 is not set: add_custom_command() rejects invalid arguments.
+  Run "cmake --help-policy CMP0175" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at CMakeLists.txt:106 (add_custom_command):
+  COMMENT requires exactly one argument, but multiple values or COMMENT
+  keywords have been given.
+
+  Policy CMP0175 is not set: add_custom_command() rejects invalid arguments.
+  Run "cmake --help-policy CMP0175" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- Configuring done (4.9s)
+CMake Error at /Users/runner/work/cs2-builder/Qt/6.12.1/macos/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:780 (add_executable):
+  Cannot find source file:
+
+    /Users/runner/work/cs2-builder/cs2-builder/build/latestversionchecker.cpp
+
+  Tried extensions .c .C .c++ .cc .cpp .cxx .cu .mpp .m .M .mm .ixx .cppm
+  .ccm .cxxm .c++m .h .hh .h++ .hm .hpp .hxx .in .txx .f .F .for .f77 .f90
+  .f95 .f03 .hip .ispc
+Call Stack (most recent call first):
+  /Users/runner/work/cs2-builder/Qt/6.12.1/macos/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:687 (_qt_internal_create_executable)
+  /Users/runner/work/cs2-builder/Qt/6.12.1/macos/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:1124 (qt6_add_executable)
+  CMakeLists.txt:26 (qt_add_executable)
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+-- Generating done (0.2s)
+Error: Process completed with exit code 1.
+
+
 private:
     QAction* m_updateAction = nullptr;
 
