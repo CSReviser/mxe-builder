@@ -1,4 +1,18 @@
 
+void MainWindow::setupUpdateMenu()
+{
+    QMenu* updateMenu = new QMenu(
+        QStringLiteral("Update"),
+        menuBar()
+    );
+
+    menuBar()->addMenu(updateMenu);
+
+    m_updateMenu = updateMenu;
+}
+
+
+
 
 
 void MainWindow::setupUpdateMenu()
