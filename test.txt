@@ -1,4 +1,40 @@
 
+
+
+void MainWindow::setupUpdateMenu()
+{
+    m_updateMenu = new QMenu(
+        QStringLiteral("Update"),
+        this
+    );
+
+    QAction* releaseAction =
+        m_updateMenu->addAction(
+            QStringLiteral("Open Release Page")
+        );
+
+    menuBar()->addMenu(m_updateMenu);
+
+    m_updateMenu->menuAction()->setVisible(false);
+
+    connect(
+        releaseAction,
+        &QAction::triggered,
+        this,
+        []() {
+            QDesktopServices::openUrl(
+                QUrl(QStringLiteral(
+                    "https://github.com/"
+                    "CSReviser/CaptureStream2/releases/latest"
+                ))
+            );
+        }
+    );
+}
+
+
+
+
 m_updateAction = new QAction("Update", this);
 menuBar()->addAction(m_updateAction);
 
