@@ -1,4 +1,40 @@
 
+
+void MainWindow::setupUpdateMenu()
+{
+    // 既存メニューと同じ方法で生成
+    m_updateMenu = menuBar()->addMenu(
+        QStringLiteral("Update")
+    );
+
+    QAction* releaseAction =
+        m_updateMenu->addAction(
+            QStringLiteral("Open Release Page")
+        );
+
+    releaseAction->setMenuRole(QAction::NoRole);
+
+    m_updateMenu->menuAction()->setVisible(false);
+
+    connect(
+        releaseAction,
+        &QAction::triggered,
+        this,
+        []() {
+            QDesktopServices::openUrl(
+                QUrl(QStringLiteral(
+                    "https://github.com/"
+                    "CSReviser/CaptureStream2/releases/latest"
+                ))
+            );
+        }
+    );
+}
+
+
+
+
+
 	menuBar()->setNativeMenuBar(false);
 #ifdef Q_OS_MACOS		// Macのウィンドウメニュー切り替え
 	menuBar()->setNativeMenuBar(settings.checked[QString::fromUtf8(Constants::KEY_MAC_MENUBAR)]);
