@@ -1,4 +1,91 @@
 
+	menuBar()->setNativeMenuBar(false);
+#ifdef Q_OS_MACOS		// Macのウィンドウメニュー切り替え
+	menuBar()->setNativeMenuBar(settings.checked[QString::fromUtf8(Constants::KEY_MAC_MENUBAR)]);
+#endif
+
+//#if !defined( Q_OS_MACOS ) && !defined( Q_OS_WIN )
+	QPoint bottomLeft = geometry().bottomLeft();
+	bottomLeft += QPoint( 0, menuBar()->height() + statusBar()->height() + 3 );
+	messagewindow.move( bottomLeft );
+//#endif
+#if !defined( Q_OS_MACOS ) && !defined( Q_OS_WIN )
+	if (!Settings::instance().messageWindowGeometry.isEmpty()) {
+ 	       messagewindow.restoreGeometry(Settings::instance().messageWindowGeometry);
+	} else {
+	        QPoint pos = mapToGlobal(QPoint(width(), 0));
+	        pos += QPoint(20, 20);
+	        messagewindow.move(pos);
+	}
+#endif
+	// 「カスタマイズ」メニューの構築
+	customizeMenu = menuBar()->addMenu( QString::fromUtf8( "カスタマイズ" ) );
+
+	QAction* action = new QAction( QString::fromUtf8( "保存フォルダ設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( customizeSaveFolder() ) );
+	customizeMenu->addAction( action );
+	action = new QAction( QString::fromUtf8( "保存フォルダ開く..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( customizeFolderOpen() ) );
+	customizeMenu->addAction( action );
+	customizeMenu->addSeparator();
+	action = new QAction( QString::fromUtf8( "ffmpegパス設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( ffmpegFolder() ) );
+	customizeMenu->addAction( action );
+	customizeMenu->addSeparator();
+
+	action = new QAction( QString::fromUtf8( "ファイル名設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( customizeFileName() ) );
+	customizeMenu->addAction( action );
+
+	action = new QAction( QString::fromUtf8( "タイトルタグ設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( customizeTitle() ) );
+	customizeMenu->addAction( action );
+	customizeMenu->addSeparator();
+
+
+	customizeMenu->addSeparator();
+	action = new QAction( QString::fromUtf8( "外観設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( showAppearanceDialog() ) );
+	customizeMenu->addAction( action );
+	customizeMenu->addSeparator();
+		
+	action = new QAction( QString::fromUtf8( "番組一覧表示..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( programlist() ) );
+	customizeMenu->addAction( action );
+
+	action = new QAction( QString::fromUtf8( "番組ID指定録音..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( program_id() ) );
+	customizeMenu->addAction( action );
+	
+	customizeMenu->addSeparator();
+	action = new QAction( QString::fromUtf8( "任意番組設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( customizeScramble() ) );
+	customizeMenu->addAction( action );
+	
+	action = new QAction( QString::fromUtf8( "その他設定..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( customizeSettings() ) );
+	customizeMenu->addAction( action );
+
+	customizeMenu->addSeparator();
+	action = new QAction( QString::fromUtf8( "ホームページ表示..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( homepageOpen() ) );
+	customizeMenu->addAction( action );
+
+	customizeMenu->addSeparator();
+	action = new QAction( QString::fromUtf8( "設定削除（終了）..." ), this );
+	connect( action, SIGNAL( triggered() ), this, SLOT( closeEvent2() ) );
+	customizeMenu->addAction( action );
+
+	connect(ui->comboBox_extension, &QComboBox::currentTextChanged,
+	        this, [](const QString& text){
+	            auto &s = Settings::instance();
+	            s.audioExtension = text;
+	        });
+	
+    setupLatestVersionLabel();
+    setupUpdateMenu();
+
+
 void MainWindow::setupUpdateMenu()
 {
     // ① ここ
