@@ -1,5 +1,43 @@
 
 
+
+struct Metadata {
+    QString title;
+    QString artist;
+    QString album;
+    QString date;
+    QString genre;
+    QString track;
+};
+
+// =========================
+// メタデータ
+// =========================
+if (!req.meta.title.isEmpty()) {
+    args << "-metadata" << "title=" + req.meta.title;
+}
+
+if (!req.meta.artist.isEmpty()) {
+    args << "-metadata" << "artist=" + req.meta.artist;
+}
+
+if (!req.meta.album.isEmpty()) {
+    args << "-metadata" << "album=" + req.meta.album;
+}
+
+if (!req.meta.date.isEmpty()) {
+    args << "-metadata" << "date=" + req.meta.date;
+}
+
+if (!req.meta.genre.isEmpty()) {
+    args << "-metadata" << "genre=" + req.meta.genre;
+}
+
+if (!req.meta.track.isEmpty()) {
+    args << "-metadata" << "track=" + req.meta.track;
+}
+
+
 void MainWindow::setupUpdateMenu()
 {
     // 既存メニューと同じ方法で生成
