@@ -14,6 +14,56 @@
 2014
 
 
+
+// ========================================
+// 指定範囲内の指定曜日を取得
+// ========================================
+QDate NHKCalendar::getFirstWeekday(
+    int year,
+    int month,
+    int startDay,
+    int endDay,
+    Qt::DayOfWeek weekday)
+{
+    QDate base(year, month, startDay);
+
+    for (int i = 0; i <= endDay - startDay; ++i) {
+        QDate d = base.addDays(i);
+
+        if (d.dayOfWeek() == weekday) {
+            return d;
+        }
+    }
+
+    return {};
+}
+
+// ========================================
+// 指定日から指定日数以内の指定曜日を取得
+// ========================================
+QDate NHKCalendar::getFirstWeekday(
+    const QDate& base,
+    int days,
+    Qt::DayOfWeek weekday)
+{
+    if (!base.isValid() || days <= 0) {
+        return {};
+    }
+
+    for (int i = 0; i < days; ++i) {
+        QDate d = base.addDays(i);
+
+        if (d.dayOfWeek() == weekday) {
+            return d;
+        }
+    }
+
+    return {};
+}
+
+
+
+
 // ========================================
 // 四半期開始日
 // ========================================
