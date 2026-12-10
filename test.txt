@@ -13,6 +13,702 @@
 2015
 2014
 
+
+
+#pragma once
+
+#include <QDate>
+#include <QList>
+#include <algorithm>
+
+enum class CoursePeriodType {
+    Annual,   // 年間番組
+    HalfYear, // 半期番組（前期・後期）
+    Quarter   // 四半期番組（Q1〜Q4）
+};
+
+struct CourseScheduleSpec {
+    CoursePeriodType periodType = CoursePeriodType::Annual;
+    QList<Qt::DayOfWeek> broadcastDays; // 昇順（例: {Qt::Monday, Qt::Wednesday, Qt::Friday}）
+
+    int weeklyCount() const {
+        return static_cast<int>(broadcastDays.size());
+    }
+};
+
+class NHKCalendar {
+public:
+    // 年度開始日（3/29〜4/4の月曜）
+    static QDate getFiscalStart(int fiscalYear) {
+        QDate base(fiscalYear, 3, 29);
+        for (int i = 0; i < 7; ++i) {
+            QDate d = base.addDays(i);
+            if (d.dayOfWeek() == Qt::Monday) {
+                return d;
+            }
+        }
+        return {};
+    }
+
+    // 対象日が属する放送年度を返す
+    static int resolveFiscalYear(const QDate &date) {
+        if (!date.isValid()) {
+            return 0;
+        }
+        int year = date.year();
+        QDate startThisYear = getFiscalStart(year);
+        return (date < startThisYear) ? (year - 1) : year;
+    }
+
+    // 半期開始日（暫定: 前期=年度初め、後期=+26週）
+    static QDate getHalfYearStart(int fiscalYear, int halfIndex) {
+        QDate fiscalStart = getFiscalStart(fiscalYear);
+        if (!fiscalStart.isValid()) {
+            return {};
+        }
+        int clamped = std::clamp(halfIndex, 0, 1);
+        return fiscalStart.addDays(clamped * 26 * 7);
+    }
+
+    // 四半期開始日（暫定: Q0〜Q3を13週刻み）
+    static QDate getQuarterStart(int fiscalYear, int quarterIndex) {
+        QDate fiscalStart = getFiscalStart(fiscalYear);
+        if (!fiscalStart.isValid()) {
+            return {};
+        }
+        int clamped = std::clamp(quarterIndex, 0, 3);
+        return fiscalStart.addDays(clamped * 13 * 7);
+    }
+
+    // 対象日と期間区分から、その期間の開始日（月曜）を返す
+    static QDate getPeriodStartForDate(const QDate &date, CoursePeriodType periodType) {
+        if (!date.isValid()) {
+            return {};
+        }
+        int fiscalYear = resolveFiscalYear(date);
+        QDate fiscalStart = getFiscalStart(fiscalYear);
+        if (!fiscalStart.isValid() || date < fiscalStart) {
+            return {};
+        }
+
+        qint64 daysFromFiscalStart = fiscalStart.daysTo(date);
+        qint64 weeksFromFiscalStart = daysFromFiscalStart / 7;
+
+        switch (periodType) {
+        case CoursePeriodType::Annual:
+            return fiscalStart;
+
+        case CoursePeriodType::HalfYear: {
+            int halfIndex = static_cast<int>(weeksFromFiscalStart / 26);
+            return getHalfYearStart(fiscalYear, halfIndex);
+        }
+
+        case CoursePeriodType::Quarter: {
+            int quarterIndex = static_cast<int>(weeksFromFiscalStart / 13);
+            return getQuarterStart(fiscalYear, quarterIndex);
+        }
+        }
+
+        return {};
+    }
+};
+
+
+// 戻り値: 1以上のトラック番号。対象外・未判定曜日・不正入力の場合は 0
+inline int calculateTrackNumber(const QDate &broadcastDate, const CourseScheduleSpec &spec) {
+    if (!broadcastDate.isValid() || spec.broadcastDays.isEmpty()) {
+        return 0;
+    }
+
+    QDate periodStart = NHKCalendar::getPeriodStartForDate(broadcastDate, spec.periodType);
+    if (!periodStart.isValid() || broadcastDate < periodStart) {
+        return 0;
+    }
+
+    int slotIndex = static_cast<int>(spec.broadcastDays.indexOf(
+        static_cast<Qt::DayOfWeek>(broadcastDate.dayOfWeek())));
+    if (slotIndex < 0) {
+        // 番組の通常放送曜日と異なる日（特番・日程変更など）
+        return 0;
+    }
+
+    qint64 days = periodStart.daysTo(broadcastDate);
+    int weekIndex = static_cast<int>(days / 7);
+    int weeklyCount = spec.weeklyCount();
+
+    return weekIndex * weeklyCount + slotIndex + 1;
+}
+
+
+#pragma once
+
+#include <QDate>
+#include <QHash>
+#include <QList>
+#include <QString>
+#include <algorithm>
+
+enum class CoursePeriodType {
+    Annual,   // 年間番組
+    HalfYear, // 半期番組（前期・後期）
+    Quarter   // 四半期番組（Q1〜Q4）
+};
+
+struct CourseScheduleSpec {
+    CoursePeriodType periodType = CoursePeriodType::Annual;
+    QList<Qt::DayOfWeek> broadcastDays; // 昇順（例: {Qt::Monday, Qt::Wednesday, Qt::Friday}）
+
+    int weeklyCount() const {
+        return static_cast<int>(broadcastDays.size());
+    }
+};
+
+struct CourseTableEntry {
+    QString courseId;              // 番組一意キー（例: "enjoy-simple-english", "radio-eikaiwa"）
+    QString title;                 // 番組名・表示名
+    CourseScheduleSpec schedule;   // 期間区分と放送曜日リスト
+    QDate validFrom;               // 任意: 編成適用開始日（未設定なら常時有効）
+    QDate validUntil;              // 任意: 編成適用終了日（未設定なら期限なし）
+
+    bool isActiveOn(const QDate &date) const {
+        if (!date.isValid()) {
+            return false;
+        }
+        if (validFrom.isValid() && date < validFrom) {
+            return false;
+        }
+        if (validUntil.isValid() && date > validUntil) {
+            return false;
+        }
+        return true;
+    }
+};
+
+
+inline const CourseScheduleSpec *findScheduleSpec(
+    const QList<CourseTableEntry> &table,
+    const QString &courseId,
+    const QDate &broadcastDate)
+{
+    for (const CourseTableEntry &entry : table) {
+        if (entry.courseId == courseId && entry.isActiveOn(broadcastDate)) {
+            return &entry.schedule;
+        }
+    }
+    return nullptr;
+}
+
+
+
+#pragma once
+
+#include <QDate>
+#include <QHash>
+#include <QList>
+#include <QString>
+#include <algorithm>
+#include <array>
+
+#include "constants_core.h"
+#include "constants_programs.h"
+#include "constants_flags.h"
+#include "constants_cli.h"
+
+namespace Constants {
+
+enum class CoursePeriodType {
+    Annual,   // 年間番組
+    HalfYear, // 半期番組（前期・後期）
+    Quarter   // 四半期番組（Q1〜Q4）
+};
+
+// 曜日ビットフラグ（月曜〜日曜）
+enum BroadcastDayMask : quint8 {
+    DayNone      = 0,
+    DayMonday    = 1u << 0,
+    DayTuesday   = 1u << 1,
+    DayWednesday = 1u << 2,
+    DayThursday  = 1u << 3,
+    DayFriday    = 1u << 4,
+    DaySaturday  = 1u << 5,
+    DaySunday    = 1u << 6
+};
+
+struct CourseScheduleSpec {
+    CoursePeriodType periodType = CoursePeriodType::Annual;
+    quint8 dayMask = DayNone; // BroadcastDayMask のビット和
+
+    int weeklyCount() const {
+        int count = 0;
+        for (int bit = 0; bit < 7; ++bit) {
+            if ((dayMask & (1u << bit)) != 0) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    // dayOfWeek（Qt::Monday=1..Qt::Sunday=7）に対応する週内スロット（0始まり）を返す
+    // 該当しない場合は -1
+    int slotIndexForDayOfWeek(int qtDayOfWeek) const {
+        if (qtDayOfWeek < Qt::Monday || qtDayOfWeek > Qt::Sunday) {
+            return -1;
+        }
+        const quint8 targetBit = static_cast<quint8>(1u << (qtDayOfWeek - Qt::Monday));
+        if ((dayMask & targetBit) == 0) {
+            return -1;
+        }
+
+        int slot = 0;
+        for (int bit = 0; bit < (qtDayOfWeek - Qt::Monday); ++bit) {
+            if ((dayMask & (1u << bit)) != 0) {
+                ++slot;
+            }
+        }
+        return slot;
+    }
+};
+
+struct BuiltinCourseEntry {
+    const char *courseId;
+    CoursePeriodType periodType;
+    quint8 dayMask;
+};
+
+// 内部デフォルトテーブル（将来JSON/XML取得データで上書き可能なベース定義）
+inline constexpr std::array<BuiltinCourseEntry, 4> kBuiltinCourseSchedules = {{
+    { "radio_eikaiwa",       CoursePeriodType::Annual,   DayMonday | DayTuesday | DayWednesday | DayThursday | DayFriday },
+    { "enjoy_simple_english",CoursePeriodType::HalfYear, DayMonday | DayTuesday | DayWednesday | DayThursday | DayFriday },
+    { "kiso_eigo_sample_3",  CoursePeriodType::Annual,   DayMonday | DayWednesday | DayFriday },
+    { "kiso_eigo_sample_2",  CoursePeriodType::Quarter,  DayTuesday | DayThursday }
+}};
+
+// 内部テーブルから CourseScheduleSpec を検索（将来は外部更新テーブル優先に拡張可能）
+inline bool tryFindBuiltinSchedule(const QString &courseId, CourseScheduleSpec &outSpec) {
+    for (const auto &entry : kBuiltinCourseSchedules) {
+        if (courseId == QLatin1StringView(entry.courseId)) {
+            outSpec.periodType = entry.periodType;
+            outSpec.dayMask = entry.dayMask;
+            return true;
+        }
+    }
+    return false;
+}
+
+class NHKCalendar {
+public:
+    // 年度開始日（3/29〜4/4の月曜）
+    static QDate getFiscalStart(int fiscalYear) {
+        QDate base(fiscalYear, 3, 29);
+        for (int i = 0; i < 7; ++i) {
+            QDate d = base.addDays(i);
+            if (d.dayOfWeek() == Qt::Monday) {
+                return d;
+            }
+        }
+        return {};
+    }
+
+    static int resolveFiscalYear(const QDate &date) {
+        if (!date.isValid()) {
+            return 0;
+        }
+        int year = date.year();
+        QDate startThisYear = getFiscalStart(year);
+        return (date < startThisYear) ? (year - 1) : year;
+    }
+
+    // 半期開始日（暫定: 前期=年度初め、後期=+26週）
+    static QDate getHalfYearStart(int fiscalYear, int halfIndex) {
+        QDate fiscalStart = getFiscalStart(fiscalYear);
+        if (!fiscalStart.isValid()) {
+            return {};
+        }
+        int clamped = std::clamp(halfIndex, 0, 1);
+        return fiscalStart.addDays(clamped * 26 * 7);
+    }
+
+    // 四半期開始日（暫定: Q0〜Q3を13週刻み）
+    static QDate getQuarterStart(int fiscalYear, int quarterIndex) {
+        QDate fiscalStart = getFiscalStart(fiscalYear);
+        if (!fiscalStart.isValid()) {
+            return {};
+        }
+        int clamped = std::clamp(quarterIndex, 0, 3);
+        return fiscalStart.addDays(clamped * 13 * 7);
+    }
+
+    static QDate getPeriodStartForDate(const QDate &date, CoursePeriodType periodType) {
+        if (!date.isValid()) {
+            return {};
+        }
+        int fiscalYear = resolveFiscalYear(date);
+        QDate fiscalStart = getFiscalStart(fiscalYear);
+        if (!fiscalStart.isValid() || date < fiscalStart) {
+            return {};
+        }
+
+        qint64 daysFromFiscalStart = fiscalStart.daysTo(date);
+        qint64 weeksFromFiscalStart = daysFromFiscalStart / 7;
+
+        switch (periodType) {
+        case CoursePeriodType::Annual:
+            return fiscalStart;
+        case CoursePeriodType::HalfYear: {
+            int halfIndex = static_cast<int>(weeksFromFiscalStart / 26);
+            return getHalfYearStart(fiscalYear, halfIndex);
+        }
+        case CoursePeriodType::Quarter: {
+            int quarterIndex = static_cast<int>(weeksFromFiscalStart / 13);
+            return getQuarterStart(fiscalYear, quarterIndex);
+        }
+        }
+        return {};
+    }
+};
+
+// 戻り値: 1以上のトラック番号。未登録番組・対象外曜日・不正入力の場合は 0
+inline int calculateTrackNumber(const QDate &broadcastDate, const CourseScheduleSpec &spec) {
+    if (!broadcastDate.isValid() || spec.dayMask == DayNone) {
+        return 0;
+    }
+
+    int weeklyCount = spec.weeklyCount();
+    if (weeklyCount <= 0) {
+        return 0;
+    }
+
+    QDate periodStart = NHKCalendar::getPeriodStartForDate(broadcastDate, spec.periodType);
+    if (!periodStart.isValid() || broadcastDate < periodStart) {
+        return 0;
+    }
+
+    int slotIndex = spec.slotIndexForDayOfWeek(broadcastDate.dayOfWeek());
+    if (slotIndex < 0) {
+        return 0;
+    }
+
+    qint64 days = periodStart.daysTo(broadcastDate);
+    int weekIndex = static_cast<int>(days / 7);
+
+    return weekIndex * weeklyCount + slotIndex + 1;
+}
+
+inline int calculateTrackNumber(const QDate &broadcastDate, const QString &courseId) {
+    CourseScheduleSpec spec;
+    if (!tryFindBuiltinSchedule(courseId, spec)) {
+        return 0;
+    }
+    return calculateTrackNumber(broadcastDate, spec);
+}
+
+} // namespace Constants
+
+
+
+#include <QDate>
+#include <array>
+#include <algorithm>
+
+struct FiscalQuarterDates {
+    int fiscalYear;
+    QDate q1; // fiscalYear 年 3/29〜4/4
+    QDate q2; // fiscalYear 年
+    QDate q3; // fiscalYear 年（9月末〜10月初め）
+    QDate q4; // fiscalYear + 1 年 1月
+};
+
+// 実績データ（Q4は暦年 fiscalYear + 1）
+inline constexpr std::array<FiscalQuarterDates, 10> kVerifiedQuarters = {{
+    { 2026, {2026, 3, 30}, {2026, 6, 29}, {2026, 9, 28}, {2027, 1, 4} },
+    { 2025, {2025, 3, 31}, {2025, 6, 30}, {2025, 9, 29}, {2026, 1, 5} },
+    { 2024, {2024, 4,  1}, {2024, 7,  1}, {2024, 9, 30}, {2025, 1, 6} },
+    { 2023, {2023, 4,  3}, {2023, 7,  3}, {2023,10,  2}, {2024, 1, 1} },
+    { 2022, {2022, 4,  4}, {2022, 7,  4}, {2022,10,  3}, {2023, 1, 2} },
+    { 2021, {2021, 3, 29}, {2021, 7,  5}, {2021,10,  4}, {2022, 1, 3} },
+    { 2020, {2020, 3, 30}, {2020, 6, 29}, {2020, 9, 28}, {2021, 1, 4} },
+    { 2019, {2019, 4,  1}, {2019, 7,  1}, {2019, 9, 30}, {2020, 1, 6} },
+    { 2018, {2018, 4,  2}, {2018, 7,  2}, {2018,10,  1}, {2019, 1, 7} },
+    { 2017, {2017, 4,  3}, {2017, 7,  3}, {2017,10,  2}, {2018, 1, 1} }
+}};
+
+
+// quarterIndex: 0=Q1, 1=Q2, 2=Q3, 3=Q4（翌年1月）
+static QDate getQuarterStart(int fiscalYear, int quarterIndex) {
+    int q = std::clamp(quarterIndex, 0, 3);
+
+    for (const auto &row : kVerifiedQuarters) {
+        if (row.fiscalYear == fiscalYear) {
+            switch (q) {
+            case 0: return row.q1;
+            case 1: return row.q2;
+            case 2: return row.q3;
+            case 3: return row.q4;
+            }
+        }
+    }
+
+    // 実績テーブル外年度の暫定フォールバック
+    QDate fiscalStart = getFiscalStart(fiscalYear);
+    if (!fiscalStart.isValid()) {
+        return {};
+    }
+    if (q == 0) {
+        return fiscalStart;
+    }
+    if (q == 3) {
+        // 翌年1月の最初の月曜日（1/1〜1/7）を暫定基準とする場合
+        QDate janBase(fiscalYear + 1, 1, 1);
+        for (int i = 0; i < 7; ++i) {
+            QDate d = janBase.addDays(i);
+            if (d.dayOfWeek() == Qt::Monday) {
+                return d;
+            }
+        }
+    }
+    return fiscalStart.addDays(q * 13 * 7);
+}
+
+// halfIndex: 0=前期（Q1開始日）, 1=後期（Q3開始日＝9月末〜10月初めの月曜）
+static QDate getHalfYearStart(int fiscalYear, int halfIndex) {
+    int h = std::clamp(halfIndex, 0, 1);
+    return (h == 0) ? getQuarterStart(fiscalYear, 0)
+                    : getQuarterStart(fiscalYear, 2);
+}
+
+
+static QDate getPeriodStartForDate(const QDate &date, CoursePeriodType periodType) {
+    if (!date.isValid()) {
+        return {};
+    }
+    int fiscalYear = resolveFiscalYear(date);
+    QDate fiscalStart = getFiscalStart(fiscalYear);
+    if (!fiscalStart.isValid() || date < fiscalStart) {
+        return {};
+    }
+
+    switch (periodType) {
+    case CoursePeriodType::Annual:
+        return fiscalStart;
+
+    case CoursePeriodType::HalfYear: {
+        QDate secondHalfStart = getHalfYearStart(fiscalYear, 1);
+        if (secondHalfStart.isValid() && date >= secondHalfStart) {
+            return secondHalfStart;
+        }
+        return getHalfYearStart(fiscalYear, 0);
+    }
+
+    case CoursePeriodType::Quarter: {
+        for (int q = 3; q >= 0; --q) {
+            QDate qStart = getQuarterStart(fiscalYear, q);
+            if (qStart.isValid() && date >= qStart) {
+                return qStart;
+            }
+        }
+        return fiscalStart;
+    }
+    }
+    return {};
+}
+
+#include <QtTest>
+#include <QDate>
+#include "constants.h"
+
+using namespace Constants;
+
+namespace {
+
+struct ExpectedFiscalQuarters {
+    int fiscalYear;
+    QDate q1;
+    QDate q2;
+    QDate q3;
+    QDate q4; // 翌年1月
+};
+
+// 検証対象（2017〜2026年度）
+const QList<ExpectedFiscalQuarters> kExpectedQuarters = {
+    { 2026, {2026, 3, 30}, {2026, 6, 29}, {2026, 9, 28}, {2027, 1, 4} },
+    { 2025, {2025, 3, 31}, {2025, 6, 30}, {2025, 9, 29}, {2026, 1, 5} },
+    { 2024, {2024, 4,  1}, {2024, 7,  1}, {2024, 9, 30}, {2025, 1, 6} },
+    { 2023, {2023, 4,  3}, {2023, 7,  3}, {2023,10,  2}, {2024, 1, 1} },
+    { 2022, {2022, 4,  4}, {2022, 7,  4}, {2022,10,  3}, {2023, 1, 2} },
+    { 2021, {2021, 3, 29}, {2021, 7,  5}, {2021,10,  4}, {2022, 1, 3} },
+    { 2020, {2020, 3, 30}, {2020, 6, 29}, {2020, 9, 28}, {2021, 1, 4} },
+    { 2019, {2019, 4,  1}, {2019, 7,  1}, {2019, 9, 30}, {2020, 1, 6} },
+    { 2018, {2018, 4,  2}, {2018, 7,  2}, {2018,10,  1}, {2019, 1, 7} },
+    { 2017, {2017, 4,  3}, {2017, 7,  3}, {2017,10,  2}, {2018, 1, 1} }
+};
+
+} // namespace
+
+class TestCourseTrackNumber : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void testFiscalYearAndQuarterBoundaries_data();
+    void testFiscalYearAndQuarterBoundaries();
+
+    void testHalfYearBoundaries();
+    void testWeeklyFrequenciesAndTrackNumbers();
+    void testNonBroadcastDayAndInvalidInputs();
+};
+
+void TestCourseTrackNumber::testFiscalYearAndQuarterBoundaries_data()
+{
+    QTest::addColumn<int>("fiscalYear");
+    QTest::addColumn<int>("quarterIndex");
+    QTest::addColumn<QDate>("expectedStart");
+
+    for (const auto &row : kExpectedQuarters) {
+        const QList<QPair<int, QDate>> quarters = {
+            { 0, row.q1 },
+            { 1, row.q2 },
+            { 2, row.q3 },
+            { 3, row.q4 }
+        };
+        for (const auto &q : quarters) {
+            const QByteArray tag = QByteArray::number(row.fiscalYear) + "_Q" + QByteArray::number(q.first + 1);
+            QTest::newRow(tag.constData()) << row.fiscalYear << q.first << q.second;
+        }
+    }
+}
+
+void TestCourseTrackNumber::testFiscalYearAndQuarterBoundaries()
+{
+    QFETCH(int, fiscalYear);
+    QFETCH(int, quarterIndex);
+    QFETCH(QDate, expectedStart);
+
+    QVERIFY(expectedStart.isValid());
+    QCOMPARE(expectedStart.dayOfWeek(), Qt::Monday);
+
+    // 1月（Q4）は暦年 fiscalYear + 1 になっているか確認
+    if (quarterIndex == 3) {
+        QCOMPARE(expectedStart.month(), 1);
+        QCOMPARE(expectedStart.year(), fiscalYear + 1);
+    }
+
+    // 年度解決が正しいか確認
+    QCOMPARE(NHKCalendar::resolveFiscalYear(expectedStart), fiscalYear);
+
+    // 各Q開始日の取得と、その日からの起算日一致を確認
+    QCOMPARE(NHKCalendar::getQuarterStart(fiscalYear, quarterIndex), expectedStart);
+    QCOMPARE(NHKCalendar::getPeriodStartForDate(expectedStart, CoursePeriodType::Quarter), expectedStart);
+
+    // 週5回（月〜金）の四半期講座なら、各Q開始日当日のトラック番号は 1
+    CourseScheduleSpec monToFriQuarter{
+        CoursePeriodType::Quarter,
+        DayMonday | DayTuesday | DayWednesday | DayThursday | DayFriday
+    };
+    QCOMPARE(calculateTrackNumber(expectedStart, monToFriQuarter), 1);
+
+    // 前日（日曜）は前期間の最終週側になるため、直前月曜からの経過週数を確認
+    const QDate prevSunday = expectedStart.addDays(-1);
+    QCOMPARE(NHKCalendar::resolveFiscalYear(prevSunday), fiscalYear);
+    if (quarterIndex > 0) {
+        const QDate prevMonday = expectedStart.addDays(-7);
+        const QDate prevPeriodStart = NHKCalendar::getPeriodStartForDate(prevMonday, CoursePeriodType::Quarter);
+        QVERIFY(prevPeriodStart.isValid());
+        QVERIFY(prevPeriodStart < expectedStart);
+    }
+}
+
+void TestCourseTrackNumber::testHalfYearBoundaries()
+{
+    // 2026年度: Q1=2026-03-30, Q3（後期開始）=2026-09-28
+    const QDate fy2026Start(2026, 3, 30);
+    const QDate secondHalfStart(2026, 9, 28);
+    const QDate dayBeforeSecondHalf(2026, 9, 27); // 日曜
+
+    QCOMPARE(NHKCalendar::getHalfYearStart(2026, 0), fy2026Start);
+    QCOMPARE(NHKCalendar::getHalfYearStart(2026, 1), secondHalfStart);
+
+    CourseScheduleSpec monToFriHalf{
+        CoursePeriodType::HalfYear,
+        DayMonday | DayTuesday | DayWednesday | DayThursday | DayFriday
+    };
+
+    // 後期開始日（月曜）は 1 になる
+    QCOMPARE(calculateTrackNumber(secondHalfStart, monToFriHalf), 1);
+    // 後期開始日の火曜は 2 になる
+    QCOMPARE(calculateTrackNumber(secondHalfStart.addDays(1), monToFriHalf), 2);
+    // 前日（日曜）は放送曜日外なので 0
+    QCOMPARE(calculateTrackNumber(dayBeforeSecondHalf, monToFriHalf), 0);
+}
+
+void TestCourseTrackNumber::testWeeklyFrequenciesAndTrackNumbers()
+{
+    // 2026-03-30（月）を起点とする年度番組
+    const QDate week1Mon(2026, 3, 30); // weekIndex = 0
+    const QDate week1Wed(2026, 4, 1);  // weekIndex = 0
+    const QDate week1Fri(2026, 4, 3);  // weekIndex = 0
+    const QDate week2Mon(2026, 4, 6);  // weekIndex = 1
+    const QDate week2Thu(2026, 4, 9);  // weekIndex = 1
+
+    // 週5回（月〜金）: 1週目 月=1, 水=3, 金=5 / 2週目 月=6
+    CourseScheduleSpec weekly5{
+        CoursePeriodType::Annual,
+        DayMonday | DayTuesday | DayWednesday | DayThursday | DayFriday
+    };
+    QCOMPARE(calculateTrackNumber(week1Mon, weekly5), 1);
+    QCOMPARE(calculateTrackNumber(week1Wed, weekly5), 3);
+    QCOMPARE(calculateTrackNumber(week1Fri, weekly5), 5);
+    QCOMPARE(calculateTrackNumber(week2Mon, weekly5), 6);
+
+    // 週3回（月・水・金）: 1週目 月=1, 水=2, 金=3 / 2週目 月=4
+    CourseScheduleSpec weekly3{
+        CoursePeriodType::Annual,
+        DayMonday | DayWednesday | DayFriday
+    };
+    QCOMPARE(calculateTrackNumber(week1Mon, weekly3), 1);
+    QCOMPARE(calculateTrackNumber(week1Wed, weekly3), 2);
+    QCOMPARE(calculateTrackNumber(week1Fri, weekly3), 3);
+    QCOMPARE(calculateTrackNumber(week2Mon, weekly3), 4);
+
+    // 週2回（火・木）: 1週目 火=1, 木=2 / 2週目 木=4
+    CourseScheduleSpec weekly2{
+        CoursePeriodType::Annual,
+        DayTuesday | DayThursday
+    };
+    QCOMPARE(calculateTrackNumber(week1Mon.addDays(1), weekly2), 1); // 2026-03-31 火
+    QCOMPARE(calculateTrackNumber(week1Mon.addDays(3), weekly2), 2); // 2026-04-02 木
+    QCOMPARE(calculateTrackNumber(week2Thu, weekly2), 4);            // 2026-04-09 木
+
+    // 週1回（土）: 1週目 土=1 / 2週目 土=2
+    CourseScheduleSpec weekly1{
+        CoursePeriodType::Annual,
+        DaySaturday
+    };
+    QCOMPARE(calculateTrackNumber(week1Mon.addDays(5), weekly1), 1);  // 2026-04-04 土
+    QCOMPARE(calculateTrackNumber(week1Mon.addDays(12), weekly1), 2); // 2026-04-11 土
+}
+
+void TestCourseTrackNumber::testNonBroadcastDayAndInvalidInputs()
+{
+    CourseScheduleSpec weekly3{
+        CoursePeriodType::Annual,
+        DayMonday | DayWednesday | DayFriday
+    };
+
+    // 放送曜日外（火曜）は 0
+    QCOMPARE(calculateTrackNumber(QDate(2026, 3, 31), weekly3), 0);
+    // 年度開始（2026-03-30）より前の日付は 0
+    QCOMPARE(calculateTrackNumber(QDate(2026, 3, 29), weekly3), 0);
+    // 不正日付・空曜日マスクは 0
+    QCOMPARE(calculateTrackNumber(QDate(), weekly3), 0);
+    CourseScheduleSpec emptySpec{ CoursePeriodType::Annual, DayNone };
+    QCOMPARE(calculateTrackNumber(QDate(2026, 3, 30), emptySpec), 0);
+}
+
+QTEST_APPLESS_MAIN(TestCourseTrackNumber)
+#include "tst_course_track_number.moc"
+
+
+
 struct Metadata {
     QString title;
     QString artist;
