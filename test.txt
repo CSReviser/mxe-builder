@@ -14,6 +14,88 @@
 2014
 
 
+
+void MainWindow::setupUpdateMenu()
+{
+    auto& settings = Settings::instance();
+
+    const QString latestVersion =
+        settings.latestVersion();
+
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    const bool hasUpdate =
+        !latestVersion.isEmpty() &&
+        compareVersions(latestVersion, currentVersion) > 0;
+
+    // 保存情報が古くなっていたら削除
+    if (!latestVersion.isEmpty() && !hasUpdate) {
+        settings.setLatestVersion(QString());
+    }
+
+    m_updateAction = new QAction(
+        QStringLiteral("Update"), this
+    );
+
+    m_updateAction->setMenuRole(QAction::NoRole);
+
+    // ★ メニューバーに追加する前に表示状態を確定
+    m_updateAction->setVisible(hasUpdate);
+
+    menuBar()->addAction(m_updateAction);
+
+    connect(
+        m_updateAction,
+        &QAction::triggered,
+        this,
+        []() {
+            QDesktopServices::openUrl(
+                QUrl(QStringLiteral(
+                    "https://github.com/"
+                    "CSReviser/CaptureStream2/releases/latest"
+                ))
+            );
+        }
+    );
+}
+
+
+void MainWindow::showLatestVersion(
+    const QString& latestVersion)
+{
+    auto& settings = Settings::instance();
+
+    if (latestVersion.isEmpty()) {
+        return;
+    }
+
+    const QString currentVersion =
+        QStringLiteral("v") + APP_VERSION;
+
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
+        settings.setLatestVersion(QString());
+        m_latestVersionLabel->clear();
+        m_updateAction->setVisible(false);
+        return;
+    }
+
+    // 最新版情報を保存
+    settings.setLatestVersion(latestVersion);
+
+    // StatusBar表示
+    m_latestVersionLabel->setText(
+        QStringLiteral("最新バージョン: %1")
+            .arg(latestVersion)
+    );
+
+    // 今回の起動中にも表示を試みる
+    m_updateAction->setVisible(true);
+}
+
+
+
+
 // ========================================
 // QDate → 四半期（1～4）
 // ========================================
