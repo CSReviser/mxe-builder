@@ -15,7 +15,85 @@
 
 
 KEY_LATEST_VERSION
+const QString KEY_LATEST_VERSION = "latestVersion";
 
+// 最新バージョン
+QString latestVersion() const;
+void setLatestVersion(const QString &version);
+
+QString m_latestVersion;
+
+// ===== Latest Version =====
+{
+    QSettings ini(iniFilePath(), QSettings::IniFormat);
+    m_latestVersion =
+        ini.value(Constants::KEY_LATEST_VERSION).m_latestVersion =
+    ini.value(Constants::KEY_LATEST_VERSION).toString();
+
+
+m_latestVersion =
+    ini.value(Constants::KEY_LATEST_VERSION).toString();
+
+
+/* ============================================================
+ *  Latest Version
+ * ============================================================ */
+
+QString Settings::latestVersion() const
+{
+    return m_latestVersion;
+}
+
+void Settings::setLatestVersion(const QString &version)
+{
+    if (settingsDeleted)
+        return;
+
+    if (m_latestVersion == version)
+        return;
+
+    m_latestVersion = version;
+
+    QSettings ini(iniFilePath(), QSettings::IniFormat);
+
+    if (version.isEmpty()) {
+        ini.remove(Constants::KEY_LATEST_VERSION);
+    } else {
+        ini.setValue(Constants::KEY_LATEST_VERSION, version);
+    }
+
+    ini.sync();
+}
+
+// ===== Latest Version =====
+if (m_latestVersion.isEmpty()) {
+    ini.remove(Constants::KEY_LATEST_VERSION);
+} else {
+    ini.setValue(Constants::KEY_LATEST_VERSION, m_latestVersion);
+}
+
+// ===== Latest Version =====
+if (m_latestVersion.isEmpty()) {
+    ini.remove(Constants::KEY_LATEST_VERSION);
+} else {
+    ini.setValue(Constants::KEY_LATEST_VERSION, m_latestVersion);
+}
+
+auto &settings = Settings::instance();
+
+if (compareVersions(latestVersion, APP_VERSION) > 0) {
+    settings.setLatestVersion(latestVersion);
+} else {
+    settings.setLatestVersion(QString());
+}
+
+const QString latestVersion =
+    Settings::instance().latestVersion();
+
+if (!latestVersion.isEmpty() &&
+    compareVersions(latestVersion, APP_VERSION) > 0) {
+    m_updateAction->setVisible(true);
+}
 
 bool native = false;
 #ifdef Q_OS_MACOS
