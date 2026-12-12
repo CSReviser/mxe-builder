@@ -14,6 +14,8 @@
 2014
 
 
+KEY_LATEST_VERSION
+
 
 bool native = false;
 #ifdef Q_OS_MACOS
