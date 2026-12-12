@@ -15,6 +15,14 @@
 
 
 
+bool native = false;
+#ifdef Q_OS_MACOS
+native = settings.checked[QString::fromUtf8(Constants::KEY_MAC_MENUBAR)];
+#endif
+menuBar()->setNativeMenuBar(native);
+
+
+
 void MainWindow::setupUpdateMenu()
 {
     auto& settings = Settings::instance();
