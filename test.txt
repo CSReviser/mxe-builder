@@ -14,6 +14,193 @@
 2014 3/31 6/30 9/29 1/5
 
 
+constants_trackrules.h
+#pragma once
+
+#include <QHash>
+#include <QString>
+
+namespace Constants::TrackRules {
+
+enum class CycleType {
+    FiscalYear, // 年間番組
+    HalfYear,   // 前期／後期番組
+    Quarter     // 四半期番組
+};
+
+enum Weekday : quint8 {
+    Sunday    = 1 << 0,
+    Monday    = 1 << 1,
+    Tuesday   = 1 << 2,
+    Wednesday = 1 << 3,
+    Thursday  = 1 << 4,
+    Friday    = 1 << 5,
+    Saturday  = 1 << 6
+};
+
+struct TrackRule {
+    CycleType cycleType;
+    quint8 broadcastDays;
+};
+
+extern const QHash<QString, TrackRule> TRACK_RULES;
+
+} // namespace Constants::TrackRules
+
+
+constants_trackrules.cpp
+#include "constants_trackrules.h"
+
+namespace Constants::TrackRules {
+
+const QHash<QString, TrackRule> TRACK_RULES = {
+
+    // 年間番組
+    {
+        "0648",
+        {
+            CycleType::FiscalYear,
+            Monday | Tuesday | Wednesday | Thursday | Friday
+        }
+    },
+
+    // 前期／後期番組
+    {
+        "0910",
+        {
+            CycleType::HalfYear,
+            Sunday
+        }
+    },
+
+    // 四半期番組
+    {
+        "1234",
+        {
+            CycleType::Quarter,
+            Saturday | Sunday
+        }
+    }
+
+};
+
+} // namespace Constants::TrackRules
+
+
+constants_trackrules.h
+#pragma once
+
+#include <QHash>
+#include <QString>
+
+namespace Constants::TrackRules {
+
+// -----------------------------------------------------------------------------
+// 累積単位
+// -----------------------------------------------------------------------------
+
+enum class CycleType {
+    FiscalYear, // 年間番組
+    HalfYear,   // 前期/後期番組
+    Quarter     // 四半期番組
+};
+
+// -----------------------------------------------------------------------------
+// 放送曜日ビットマスク
+// -----------------------------------------------------------------------------
+
+enum Weekday : quint8 {
+    Sunday    = 1 << 0,
+    Monday    = 1 << 1,
+    Tuesday   = 1 << 2,
+    Wednesday = 1 << 3,
+    Thursday  = 1 << 4,
+    Friday    = 1 << 5,
+    Saturday  = 1 << 6
+};
+
+// -----------------------------------------------------------------------------
+// トラック計算ルール
+// -----------------------------------------------------------------------------
+
+struct TrackRule {
+    CycleType cycleType;
+    quint8 broadcastDays;
+};
+
+// -----------------------------------------------------------------------------
+// 番組ID → トラック計算ルール
+// -----------------------------------------------------------------------------
+
+extern const QHash<QString, TrackRule> TRACK_RULES;
+
+} // namespace Constants::TrackRules
+
+
+constants_trackrules.cpp
+#include "constants_trackrules.h"
+
+namespace Constants::TrackRules {
+
+const QHash<QString, TrackRule> TRACK_RULES = {
+
+    // -------------------------------------------------------------------------
+    // 年間番組
+    // -------------------------------------------------------------------------
+
+    {
+        "0648",
+        {
+            CycleType::FiscalYear,
+            Monday | Tuesday | Wednesday | Thursday | Friday
+        }
+    },
+
+    {
+        "0910",
+        {
+            CycleType::FiscalYear,
+            Sunday
+        }
+    },
+
+    // -------------------------------------------------------------------------
+    // 前期／後期番組
+    // -------------------------------------------------------------------------
+
+    {
+        "1200",
+        {
+            CycleType::HalfYear,
+            Monday
+        }
+    },
+
+    // -------------------------------------------------------------------------
+    // 四半期番組
+    // -------------------------------------------------------------------------
+
+    {
+        "1300",
+        {
+            CycleType::Quarter,
+            Saturday | Sunday
+        }
+    }
+};
+
+} // namespace Constants::TrackRules
+
+
+
+
+
+
+
+
+
+
+
 KEY_LATEST_VERSION
 const QString KEY_LATEST_VERSION = "latestVersion";
 
