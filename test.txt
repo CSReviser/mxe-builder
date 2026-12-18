@@ -14,6 +14,162 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+
+
+constants_trackrules.h
+
+#pragma once
+
+#include <QList>
+#include <QString>
+#include <Qt>
+
+// ========================================
+// トラック番号算出ルール
+// ========================================
+namespace Constants {
+
+// ========================================
+// 番組期間コード
+// ========================================
+namespace TrackPeriod {
+    constexpr auto Annual   = "F0"; // 年度
+    constexpr auto HalfYear = "H2"; // 半期
+    constexpr auto Quarter  = "Q3"; // 四半期
+}
+
+// ========================================
+// 番組トラックルール
+// ========================================
+struct TrackRule {
+    QString pgcode;                    // 期間コード
+    QList<Qt::DayOfWeek> weekdays;     // 放送曜日
+};
+
+// ========================================
+// 番組別トラックルール
+// ========================================
+extern const QList<TrackRule> TRACK_RULES;
+
+} // namespace Constants
+
+
+
+#pragma once
+
+#include <QList>
+#include <QString>
+#include <Qt>
+
+namespace Constants {
+
+// ========================================
+// 番組期間コード
+// ========================================
+namespace TrackPeriod {
+    constexpr auto Annual   = "F0";
+    constexpr auto HalfYear = "H2";
+    constexpr auto Quarter  = "Q3";
+}
+
+// ========================================
+// トラック番号算出ルール
+// ========================================
+struct TrackRule {
+    QString programId;                 // 番組ID
+    QString pgcode;                    // 期間コード
+    QList<Qt::DayOfWeek> weekdays;     // 放送曜日
+};
+
+// ========================================
+// 番組別トラックルール
+// ========================================
+extern const QList<TrackRule> TRACK_RULES;
+
+} // namespace Constants
+
+
+
+constants_trackrules.cpp
+
+#include "constants_trackrules.h"
+
+namespace Constants {
+
+// ========================================
+// 番組別トラック番号算出ルール
+// ========================================
+const QList<TrackRule> TRACK_RULES = {
+    // 記述例
+    // {
+    //     TrackPeriod::Annual,
+    //     {
+    //         Qt::Monday,
+    //         Qt::Tuesday,
+    //         Qt::Wednesday,
+    //         Qt::Thursday,
+    //         Qt::Friday
+    //     }
+    // },
+};
+
+} // namespace Constants
+
+
+struct TrackRule {
+    QString programId;
+    QString pgcode;
+    QList<Qt::DayOfWeek> weekdays;
+};
+
+
+
+#include "constants_trackrules.h"
+#include "constants_programs.h"
+
+namespace Constants {
+
+// ========================================
+// 番組別トラック番号算出ルール
+// ========================================
+const QList<TrackRule> TRACK_RULES = {
+
+    // ------------------------------------
+    // 番組A
+    // ------------------------------------
+    {
+        PROGRAM_ID_A,
+        TrackPeriod::Annual,
+        {
+            Qt::Monday,
+            Qt::Tuesday,
+            Qt::Wednesday,
+            Qt::Thursday,
+            Qt::Friday
+        }
+    },
+
+    // ------------------------------------
+    // 番組B
+    // ------------------------------------
+    {
+        PROGRAM_ID_B,
+        TrackPeriod::HalfYear,
+        {
+            Qt::Monday,
+            Qt::Wednesday
+        }
+    },
+
+};
+
+} // namespace Constants
+
+
+
+
+
 constants_trackrules.h
 #pragma once
 
