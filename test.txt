@@ -14,44 +14,6 @@
 2014 3/31 6/30 9/29 1/5
 
 
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:90:13: error: expected ‘}’ before ‘Qt’
-   90 |             Qt::Wednesday,
-      |             ^~
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:87:9: note: to match this ‘{’
-   87 |         {
-      |         ^
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:90:13: error: expected ‘}’ before ‘Qt’
-   90 |             Qt::Wednesday,
-      |             ^~
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:84:5: note: to match this ‘{’
-   84 |     {
-      |     ^
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:90:13: error: expected ‘}’ before ‘Qt’
-   90 |             Qt::Wednesday,
-      |             ^~
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:33:38: note: to match this ‘{’
-   33 | const QList<TrackRule> TRACK_RULES = {
-      |                                      ^
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:90:13: error: expected ‘,’ or ‘;’ before ‘Qt’
-   90 |             Qt::Wednesday,
-      |             ^~
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:92:5: error: expected declaration before ‘}’ token
-   92 |     },
-      |     ^
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:92:6: error: expected unqualified-id before ‘,’ token
-   92 |     },
-      |      ^
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:94:1: error: expected unqualified-id before ‘}’ token
-   94 | };
-      | ^
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:94:1: error: expected declaration before ‘}’ token
-/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:96:1: error: expected declaration before ‘}’ token
-   96 | } // namespace Constants
-      | ^
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:681: CMakeFiles/CaptureStream2.dir/constants_trackrules.cpp.o] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
-
 
 
 constants_trackrules.h
