@@ -15,6 +15,34 @@
 
 
 
+private slots:
+    void showQuarterStartOverrideDialog();
+
+
+#include "quarterstartoverridedialog.h"
+
+
+void MainWindow::showQuarterStartOverrideDialog()
+{
+    QuarterStartOverrideDialog dialog(this);
+    dialog.exec();
+}
+
+
+
+QAction *actionQuarterStartOverride =
+    new QAction(tr("年度別Q開始日の補正"), this);
+
+connect(actionQuarterStartOverride,
+        &QAction::triggered,
+        this,
+        &MainWindow::showQuarterStartOverrideDialog);
+
+settingsMenu->addAction(actionQuarterStartOverride);
+
+
+	
+
 
 #ifndef QUARTERSTARTOVERRIDEDIALOG_H
 #define QUARTERSTARTOVERRIDEDIALOG_H
