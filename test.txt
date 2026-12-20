@@ -15,6 +15,56 @@
 
 
 
+#ifndef QUARTERSTARTOVERRIDEDIALOG_H
+#define QUARTERSTARTOVERRIDEDIALOG_H
+
+#include <QDialog>
+#include <QDate>
+#include <array>
+
+namespace Ui {
+class QuarterStartOverrideDialog;
+}
+
+class QuarterStartOverrideDialog : public QDialog
+{
+    Q_OBJECT
+
+public:
+    explicit QuarterStartOverrideDialog(QWidget *parent = nullptr);
+    ~QuarterStartOverrideDialog();
+
+private slots:
+    void onFiscalYearChanged(int index);
+
+private:
+    void initializeUi();
+    void initializeFiscalYears();
+
+    void updateQuarterDates();
+    void updateQuarterDate(int quarter);
+
+    void loadOverrides();
+    void saveOverrides();
+
+    void populateDateCandidates(
+        int quarter,
+        const QDate &normalDate
+    );
+
+    bool validateSettings() const;
+
+private:
+    Ui::QuarterStartOverrideDialog *ui;
+
+    int m_fiscalYear = 0;
+
+    std::array<QDate, 4> m_normalDates;
+};
+
+#endif
+
+
 // ========================================
 // 放送日 → トラック番号
 // ========================================
