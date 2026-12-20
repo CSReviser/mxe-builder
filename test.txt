@@ -14,6 +14,155 @@
 2014 3/31 6/30 9/29 1/5
 
 
+#include <array>
+#include <QDate>
+
+// 年度別Q開始日補正
+std::array<QDate, 4> quarterStartOverrides(int fiscalYear) const;
+
+bool setQuarterStartOverrides(
+    int fiscalYear,
+    const std::array<QDate, 4>& dates);
+
+
+	
+std::array<QDate, 4>
+Settings::quarterStartOverrides(int fiscalYear) const
+{
+    std::array<QDate, 4> dates{};
+
+    QSettings settings(m_iniFilePath, QSettings::IniFormat);
+
+    settings.beginGroup("QuarterStartOverrides");
+
+    for (int q = 1; q <= 4; ++q) {
+        const QString key =
+            QString("%1/Q%2").arg(fiscalYear).arg(q);
+
+        const QDate date = QDate::fromString(
+            settings.value(key).toString(),
+            Qt::ISODate);
+
+        if (date.isValid() &&
+            date.dayOfWeek() == Qt::Monday) {
+            dates[q - 1] = date;
+        }
+    }
+
+    settings.endGroup();
+
+    return dates;
+}
+
+bool Settings::setQuarterStartOverrides(
+    int fiscalYear,
+    const std::array<QDate, 4>& dates)
+{
+    if (fiscalYear <= 0) {
+        return false;
+    }
+
+    QSettings settings(m_iniFilePath, QSettings::IniFormat);
+
+    settings.beginGroup("QuarterStartOverrides");
+
+    for (int q = 1; q <= 4; ++q) {
+        const QDate& date = dates[q - 1];
+
+        const QString key =
+            QString("%1/Q%2").arg(fiscalYear).arg(q);
+
+        if (!date.isValid()) {
+            settings.remove(key);
+            continue;
+        }
+
+        if (date.dayOfWeek() != Qt::Monday) {
+            settings.endGroup();
+            return false;
+        }
+
+        settings.setValue(key, date.toString(Qt::ISODate));
+    }
+
+    settings.endGroup();
+
+    settings.sync();
+
+    return settings.status() == QSettings::NoError;
+}
+bool Settings::setQuarterStartOverrides(
+    int fiscalYear,
+    const std::array<QDate, 4>& dates)
+{
+    if (fiscalYear <= 0) {
+        return false;
+    }
+
+    QSettings settings(m_iniFilePath, QSettings::IniFormat);
+
+    settings.beginGroup("QuarterStartOverrides");
+
+    for (int q = 1; q <= 4; ++q) {
+        const QDate& date = dates[q - 1];
+
+        const QString key =
+            QString("%1/Q%2").arg(fiscalYear).arg(q);
+
+        if (!date.isValid()) {
+            settings.remove(key);
+            continue;
+        }
+
+        if (date.dayOfWeek() != Qt::Monday) {
+            settings.endGroup();
+            return false;
+        }
+
+        settings.setValue(key, date.toString(Qt::ISODate));
+    }
+
+    settings.endGroup();
+
+    settings.sync();
+
+    return settings.status() == QSettings::NoError;
+}
+
+
+void QuarterStartOverrideDialog::loadOverrides()
+{
+    if (m_loadedYears.contains(m_currentFiscalYear)) {
+        return;
+    }
+
+    m_pendingOverrides[m_currentFiscalYear] =
+        Settings::instance().quarterStartOverrides(
+            m_currentFiscalYear);
+
+    m_loadedYears.insert(m_currentFiscalYear);
+}
+
+
+bool QuarterStartOverrideDialog::saveOverrides()
+{
+    captureCurrentOverrides();
+
+    for (int year : m_dirtyYears) {
+
+        const auto dates =
+            m_pendingOverrides.value(year);
+
+        if (!Settings::instance().setQuarterStartOverrides(
+                year, dates)) {
+            return false;
+        }
+    }
+
+    m_dirtyYears.clear();
+
+    return true;
+}
 
 private slots:
     void showQuarterStartOverrideDialog();
