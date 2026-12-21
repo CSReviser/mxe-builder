@@ -14,6 +14,149 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+QMap<int, std::array<QDate, 4>> m_quarterStartOverrides;
+
+// ===== 四半期開始日補正 =====
+m_quarterStartOverrides =
+    s.quarterStartOverrides();
+
+
+const QMap<int, std::array<QDate, 4>>&
+quarterStartOverrides() const
+{
+    return m_quarterStartOverrides;
+}
+
+
+
+// 補正後の年度判定
+static int getFiscalYearWithOverride(
+    const QDate& date,
+    const QMap<int, std::array<QDate, 4>>& overrides);
+
+// 補正後の四半期開始日
+static QDate getQuarterStartWithOverride(
+    int fiscalYear,
+    int quarter,
+    const QMap<int, std::array<QDate, 4>>& overrides);
+
+// 補正後の四半期判定
+static int getQuarterWithOverride(
+    const QDate& date,
+    const QMap<int, std::array<QDate, 4>>& overrides);
+
+
+
+QDate NHKCalendar::getQuarterStartWithOverride(
+    int fiscalYear,
+    int quarter,
+    const QMap<int, std::array<QDate, 4>>& overrides)
+{
+    if (quarter < 1 || quarter > 4) {
+        return QDate();
+    }
+
+    const auto it = overrides.constFind(fiscalYear);
+
+    if (it != overrides.cend()) {
+        const QDate overrideDate = (*it)[quarter - 1];
+
+        if (overrideDate.isValid() &&
+            overrideDate.dayOfWeek() == Qt::Monday) {
+            return overrideDate;
+        }
+    }
+
+    return getQuarterStart(fiscalYear, quarter);
+}
+
+int NHKCalendar::getQuarterWithOverride(
+    const QDate& date,
+    const QMap<int, std::array<QDate, 4>>& overrides)
+{
+    if (!date.isValid()) {
+        return 0;
+    }
+
+    const int fiscalYear =
+        getFiscalYearWithOverride(date, overrides);
+
+    if (fiscalYear <= 0) {
+        return 0;
+    }
+
+    std::array<QDate, 4> starts;
+
+    for (int q = 1; q <= 4; ++q) {
+        starts[q - 1] =
+            getQuarterStartWithOverride(
+                fiscalYear, q, overrides);
+
+        if (!starts[q - 1].isValid()) {
+            return 0;
+        }
+    }
+
+    // 開始日の順序確認
+    for (int i = 1; i < 4; ++i) {
+        if (starts[i] <= starts[i - 1]) {
+            return 0;
+        }
+    }
+
+    // 四半期判定
+    for (int i = 3; i >= 0; --i) {
+        if (date >= starts[i]) {
+            return i + 1;
+        }
+    }
+
+    return 0;
+}
+
+static int getTrackNumber(
+    const QString& programId,
+    const QDate& broadcastDate,
+    const QMap<int, std::array<QDate, 4>>& overrides);
+
+} else if (rule->pgcode ==
+           QString::fromLatin1(Constants::TrackPeriod::Quarter)) {
+
+    // 補正後の年度・四半期
+    const int quarterFiscalYear =
+        getFiscalYearWithOverride(
+            broadcastDate, overrides);
+
+    const int quarter =
+        getQuarterWithOverride(
+            broadcastDate, overrides);
+
+    if (quarterFiscalYear <= 0 || quarter == 0) {
+        return 0;
+    }
+
+    periodStart =
+        getQuarterStartWithOverride(
+            quarterFiscalYear,
+            quarter,
+            overrides);
+
+
+NHKCalendar::getTrackNumber(
+    programId,
+    broadcastDate);
+
+NHKCalendar::getTrackNumber(
+    programId,
+    broadcastDate,
+    config.quarterStartOverrides());
+
+	
+	
+
+
+
 /usr/bin/ld: CMakeFiles/CaptureStream2.dir/runtimeconfig.cpp.o: in function `RuntimeConfig::applySettings(Settings const&)':
 runtimeconfig.cpp:(.text._ZN13RuntimeConfig13applySettingsERK8Settings+0xfe7): undefined reference to `Settings::quarterStartOverrides() const'
 collect2: error: ld returned 1 exit status
