@@ -14,6 +14,67 @@
 2014 3/31 6/30 9/29 1/5
 
 
+static QDate getHalfYearStartWithOverride(
+    int fiscalYear,
+    int half,
+    const QMap<int, std::array<QDate, 4>>& overrides);
+
+
+QDate NHKCalendar::getHalfYearStartWithOverride(
+    int fiscalYear,
+    int half,
+    const QMap<int, std::array<QDate, 4>>& overrides)
+{
+    if (half == 1) {
+        return getQuarterStartWithOverride(
+            fiscalYear, 1, overrides);
+    }
+
+    if (half == 2) {
+        return getQuarterStartWithOverride(
+            fiscalYear, 3, overrides);
+    }
+
+    return QDate();
+}
+
+
+int NHKCalendar::getHalfYearWithOverride(
+    const QDate& date,
+    const QMap<int, std::array<QDate, 4>>& overrides)
+{
+    if (!date.isValid()) {
+        return 0;
+    }
+
+    const int fiscalYear =
+        getFiscalYearWithOverride(date, overrides);
+
+    if (fiscalYear <= 0) {
+        return 0;
+    }
+
+    const QDate halfYearStart =
+        getHalfYearStartWithOverride(
+            fiscalYear, 2, overrides);
+
+    if (!halfYearStart.isValid()) {
+        return 0;
+    }
+
+    return date < halfYearStart ? 1 : 2;
+}
+
+const int half =
+    getHalfYearWithOverride(broadcastDate, overrides);
+
+periodStart =
+    getHalfYearStartWithOverride(
+        fiscalYear, half, overrides);
+
+
+
+
 
 QMap<int, std::array<QDate, 4>> m_quarterStartOverrides;
 
