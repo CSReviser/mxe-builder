@@ -14,6 +14,13 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+/usr/bin/ld: CMakeFiles/CaptureStream2.dir/runtimeconfig.cpp.o: in function `RuntimeConfig::applySettings(Settings const&)':
+runtimeconfig.cpp:(.text._ZN13RuntimeConfig13applySettingsERK8Settings+0xfe7): undefined reference to `Settings::quarterStartOverrides() const'
+collect2: error: ld returned 1 exit status
+make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:951: CaptureStream2] エラー 1
+make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
+make: *** [Makefile:91: all] エラー 2
 #include <QMap>
 #include <QDate>
 #include <array>
