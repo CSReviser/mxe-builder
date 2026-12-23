@@ -51,16 +51,8 @@ int NHKCalendar::getFiscalYearWithOverride(
     return 0;
 }
 
-/usr/bin/ld: CMakeFiles/CaptureStream2.dir/nhkcalendar.cpp.o: in function `NHKCalendar::getTrackNumber(QString const&, QDate const&, QMap<int, std::array<QDate, 4ul> > const&)':
-nhkcalendar.cpp:(.text._ZN11NHKCalendar14getTrackNumberERK7QStringRK5QDateRK4QMapIiSt5arrayIS3_Lm4EEE+0x14d): undefined reference to `NHKCalendar::getFiscalYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)'
-/usr/bin/ld: CMakeFiles/CaptureStream2.dir/nhkcalendar.cpp.o: in function `NHKCalendar::getQuarterWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)':
-nhkcalendar.cpp:(.text._ZN11NHKCalendar22getQuarterWithOverrideERK5QDateRK4QMapIiSt5arrayIS0_Lm4EEE+0x50): undefined reference to `NHKCalendar::getFiscalYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)'
-/usr/bin/ld: CMakeFiles/CaptureStream2.dir/nhkcalendar.cpp.o: in function `NHKCalendar::getHalfYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)':
-nhkcalendar.cpp:(.text._ZN11NHKCalendar23getHalfYearWithOverrideERK5QDateRK4QMapIiSt5arrayIS0_Lm4EEE+0x4c): undefined reference to `NHKCalendar::getFiscalYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)'
-collect2: error: ld returned 1 exit status
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:951: CaptureStream2] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
+
+
 
 #include <QMap>
 #include <QDate>
@@ -421,14 +413,6 @@ NHKCalendar::getTrackNumber(
 
 
 
-/usr/bin/ld: CMakeFiles/CaptureStream2.dir/runtimeconfig.cpp.o: in function `RuntimeConfig::applySettings(Settings const&)':
-runtimeconfig.cpp:(.text._ZN13RuntimeConfig13applySettingsERK8Settings+0xfe7): undefined reference to `Settings::quarterStartOverrides() const'
-collect2: error: ld returned 1 exit status
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:951: CaptureStream2] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
-
-
 QMap<int, std::array<QDate, 4>>
 Settings::quarterStartOverrides() const
 {
@@ -774,84 +758,6 @@ private:
 #endif // QUARTERSTARTOVERRIDEDIALOG_H
 
 
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: In member function ‘void QuarterStartOverrideDialog::onFiscalYearChanged(int)’:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:137:9: error: ‘m_currentFiscalYear’ was not declared in this scope
-  137 |     if (m_currentFiscalYear != 0) {
-      |         ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:138:9: error: ‘captureCurrentOverrides’ was not declared in this scope
-  138 |         captureCurrentOverrides();
-      |         ^~~~~~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:141:5: error: ‘m_currentFiscalYear’ was not declared in this scope
-  141 |     m_currentFiscalYear =
-      |     ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: In member function ‘void QuarterStartOverrideDialog::updateQuarterDates()’:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:166:17: error: ‘m_currentFiscalYear’ was not declared in this scope
-  166 |                 m_currentFiscalYear,
-      |                 ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: In member function ‘void QuarterStartOverrideDialog::populateDateCandidates(int, const QDate&)’:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:285:9: error: ‘m_pendingOverrides’ was not declared in this scope
-  285 |         m_pendingOverrides[m_currentFiscalYear][quarter - 1];
-      |         ^~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:285:28: error: ‘m_currentFiscalYear’ was not declared in this scope
-  285 |         m_pendingOverrides[m_currentFiscalYear][quarter - 1];
-      |                            ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: In member function ‘void QuarterStartOverrideDialog::loadOverrides()’:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:381:9: error: ‘m_loadedYears’ was not declared in this scope
-  381 |     if (m_loadedYears.contains(m_currentFiscalYear))
-      |         ^~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:381:32: error: ‘m_currentFiscalYear’ was not declared in this scope
-  381 |     if (m_loadedYears.contains(m_currentFiscalYear))
-      |                                ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:399:22: error: ‘m_currentFiscalYear’ was not declared in this scope
-  399 |                 .arg(m_currentFiscalYear)
-      |                      ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:411:5: error: ‘m_pendingOverrides’ was not declared in this scope
-  411 |     m_pendingOverrides[m_currentFiscalYear] = dates;
-      |     ^~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:411:24: error: ‘m_currentFiscalYear’ was not declared in this scope
-  411 |     m_pendingOverrides[m_currentFiscalYear] = dates;
-      |                        ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:413:5: error: ‘m_loadedYears’ was not declared in this scope
-  413 |     m_loadedYears.insert(m_currentFiscalYear);
-      |     ^~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: At global scope:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:420:6: error: no declaration matches ‘void QuarterStartOverrideDialog::captureCurrentOverrides()’
-  420 | void QuarterStartOverrideDialog::captureCurrentOverrides()
-      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:420:6: note: no functions named ‘void QuarterStartOverrideDialog::captureCurrentOverrides()’
-In file included from /home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:1:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.h:36:7: note: ‘class QuarterStartOverrideDialog’ defined here
-   36 | class QuarterStartOverrideDialog : public QDialog
-      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: In member function ‘bool QuarterStartOverrideDialog::validateSettings() const’:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:461:13: error: ‘m_pendingOverrides’ was not declared in this scope
-  461 |             m_pendingOverrides.value(m_currentFiscalYear)
-      |             ^~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:461:38: error: ‘m_currentFiscalYear’ was not declared in this scope
-  461 |             m_pendingOverrides.value(m_currentFiscalYear)
-      |                                      ^~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp: At global scope:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:501:6: error: no declaration matches ‘bool QuarterStartOverrideDialog::saveOverrides()’
-  501 | bool QuarterStartOverrideDialog::saveOverrides()
-      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
-In file included from /home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:1:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.h:55:10: note: candidate is: ‘void QuarterStartOverrideDialog::saveOverrides()’
-   55 |     void saveOverrides();
-      |          ^~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.h:36:7: note: ‘class QuarterStartOverrideDialog’ defined here
-   36 | class QuarterStartOverrideDialog : public QDialog
-      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:583:6: error: no declaration matches ‘void QuarterStartOverrideDialog::accept()’
-  583 | void QuarterStartOverrideDialog::accept()
-      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:583:6: note: no functions named ‘void QuarterStartOverrideDialog::accept()’
-In file included from /home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.cpp:1:
-/home/kazuo/cs/CaptureStream2/quarterstartoverridedialog.h:36:7: note: ‘class QuarterStartOverrideDialog’ defined here
-   36 | class QuarterStartOverrideDialog : public QDialog
-      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:695: CMakeFiles/CaptureStream2.dir/quarterstartoverridedialog.cpp.o] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
 
 quarterstartoverridedialog.cpp
 
