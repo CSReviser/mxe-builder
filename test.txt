@@ -14,6 +14,50 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+#include <QChar>
+#include <QRegularExpression>
+#include <QString>
+
+int extractNumberInParentheses(const QString& title)
+{
+    // 半角・全角の括弧内の前後空白と、全角/半角マイナス符号・数字をキャプチャ
+    // マイナス系: '-' (U+002D), '－' (U+FF0D), '−' (U+2212), '―' (U+2015), '‐' (U+2010), '‑' (U+2011)
+    static const QRegularExpression re(
+        QStringLiteral(R"([\(（][\s\x{3000}]*([\-－−―‐‑]?[0-9０-９]+)[\s\x{3000}]*[\)）])"));
+
+    QRegularExpressionMatchIterator it = re.globalMatch(title);
+    QRegularExpressionMatch lastMatch;
+    while (it.hasNext()) {
+        lastMatch = it.next();
+    }
+
+    if (!lastMatch.hasMatch()) {
+        return 0;
+    }
+
+    // マイナス系を '-' に、全角数字（０-９）を半角数字（0-9）へ正規化
+    QString normalized;
+    const QString raw = lastMatch.captured(1);
+    normalized.reserve(raw.size());
+
+    for (const QChar ch : raw) {
+        const ushort code = ch.unicode();
+        if (code == 0x002D || code == 0xFF0D || code == 0x2212 ||
+            code == 0x2015 || code == 0x2010 || code == 0x2011) {
+            normalized.append(u'-');
+        } else if (code >= 0xFF10 && code <= 0xFF19) {
+            normalized.append(QChar(u'0' + (code - 0xFF10)));
+        } else {
+            normalized.append(ch);
+        }
+    }
+
+    bool ok = false;
+    const int value = normalized.toInt(&ok);
+    return ok ? value : 0;
+}
+
 void Settings::cleanupQuarterStartOverrides()
 {
     const int currentFiscalYear =
