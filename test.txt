@@ -14,6 +14,56 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+// ===== フラグ復元 =====
+auto &settings = Settings::instance();
+
+ui->checkBox->setChecked(
+    settings.checked[Constants::KEY_TRACK_NUMBER]
+);
+
+ui->checkBox_2->setChecked(
+    settings.checked[Constants::KEY_TRACK_NUMBER2]
+);
+
+void QuarterStartOverrideDialog::applyFlags()
+{
+    auto &settings = Settings::instance();
+
+    settings.checked[Constants::KEY_TRACK_NUMBER] =
+        ui->checkBox->isChecked();
+
+    settings.checked[Constants::KEY_TRACK_NUMBER2] =
+        ui->checkBox_2->isChecked();
+}
+
+bool QuarterStartOverrideDialog::saveOverrides()
+{
+    captureCurrentOverrides();
+
+    // 年度別Q開始日補正を保存
+    for (int year : m_dirtyYears) {
+
+        const auto dates =
+            m_pendingOverrides.value(year);
+
+        if (!Settings::instance().setQuarterStartOverrides(
+                year, dates)) {
+            return false;
+        }
+    }
+
+    // チェックボックスの状態をSettingsに反映
+    applyFlags();
+
+    // iniファイルに保存
+    Settings::instance().save();
+
+    m_dirtyYears.clear();
+
+    return true;
+}
+
 int NHKCalendar::getFiscalYearWithOverride(
     const QDate& date,
     const QMap<int, std::array<QDate, 4>>& overrides)
