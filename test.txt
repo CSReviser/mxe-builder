@@ -13,6 +13,18 @@
 2015 3/30 6/29 9/28 1/4
 2014 3/31 6/30 9/29 1/5
 
+
+/usr/bin/ld: CMakeFiles/CaptureStream2.dir/nhkcalendar.cpp.o: in function `NHKCalendar::getTrackNumber(QString const&, QDate const&, QMap<int, std::array<QDate, 4ul> > const&)':
+nhkcalendar.cpp:(.text._ZN11NHKCalendar14getTrackNumberERK7QStringRK5QDateRK4QMapIiSt5arrayIS3_Lm4EEE+0x14d): undefined reference to `NHKCalendar::getFiscalYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)'
+/usr/bin/ld: CMakeFiles/CaptureStream2.dir/nhkcalendar.cpp.o: in function `NHKCalendar::getQuarterWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)':
+nhkcalendar.cpp:(.text._ZN11NHKCalendar22getQuarterWithOverrideERK5QDateRK4QMapIiSt5arrayIS0_Lm4EEE+0x50): undefined reference to `NHKCalendar::getFiscalYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)'
+/usr/bin/ld: CMakeFiles/CaptureStream2.dir/nhkcalendar.cpp.o: in function `NHKCalendar::getHalfYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)':
+nhkcalendar.cpp:(.text._ZN11NHKCalendar23getHalfYearWithOverrideERK5QDateRK4QMapIiSt5arrayIS0_Lm4EEE+0x4c): undefined reference to `NHKCalendar::getFiscalYearWithOverride(QDate const&, QMap<int, std::array<QDate, 4ul> > const&)'
+collect2: error: ld returned 1 exit status
+make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:951: CaptureStream2] エラー 1
+make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
+make: *** [Makefile:91: all] エラー 2
+
 #include <QMap>
 #include <QDate>
 #include <array>
