@@ -14,6 +14,56 @@
 2014 3/31 6/30 9/29 1/5
 
 
+void Settings::cleanupQuarterStartOverrides()
+{
+    const int currentFiscalYear =
+        NHKCalendar::getFiscalYear(QDate::currentDate());
+
+    const int oldestFiscalYear =
+        currentFiscalYear - 1;
+
+    QSettings settings(m_iniFilePath, QSettings::IniFormat);
+
+    settings.beginGroup("QuarterStartOverrides");
+
+    const QStringList groups = settings.childGroups();
+
+    for (const QString& group : groups) {
+
+        bool ok = false;
+        const int fiscalYear = group.toInt(&ok);
+
+        if (!ok || fiscalYear <= 0) {
+            continue;
+        }
+
+        if (fiscalYear < oldestFiscalYear) {
+            settings.remove(group);
+        }
+    }
+
+    settings.endGroup();
+
+    settings.sync();
+}
+
+
+void Settings::save()
+{
+    // 不要な年度別Q開始日補正情報を整理
+    cleanupQuarterStartOverrides();
+
+    // 既存のINI保存処理
+}
+
+private:
+    void cleanupQuarterStartOverrides();
+
+
+
+#include "nhkcalendar.h"
+
+
 
   4%] Building CXX object CMakeFiles/CaptureStream2.dir/settings.cpp.o
 /home/kazuo/cs/CaptureStream2/settings.cpp: In member function ‘void Settings::cleanupQuarterStartOverrides()’:
