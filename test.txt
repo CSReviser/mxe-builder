@@ -14,6 +14,26 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+void Settings::cleanupQuarterStartOverrides()
+{
+    const int currentFiscalYear =
+        NHKCalendar::getFiscalYear(QDate::currentDate());
+
+    const int oldestFiscalYear =
+        currentFiscalYear - 1;
+
+    for (auto it = quarterStartOverrides.begin();
+         it != quarterStartOverrides.end();) {
+
+        if (it.key() < oldestFiscalYear) {
+            it = quarterStartOverrides.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
 [  4%] Building CXX object CMakeFiles/CaptureStream2.dir/settings.cpp.o
 /home/kazuo/cs/CaptureStream2/settings.cpp: In member function ‘void Settings::cleanupQuarterStartOverrides()’:
 /home/kazuo/cs/CaptureStream2/settings.cpp:801:20: error: ‘m_quarterStartOverrides’ was not declared in this scope; did you mean ‘quarterStartOverrides’?
