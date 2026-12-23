@@ -15,6 +15,45 @@
 
 
 
+constexpr int PAST_YEAR_RANGE = 1;
+constexpr int FUTURE_YEAR_RANGE = 5;
+
+for (int year = currentFiscalYear - PAST_YEAR_RANGE;
+     year <= currentFiscalYear + FUTURE_YEAR_RANGE;
+     ++year) {
+
+
+void Settings::cleanupQuarterStartOverrides()
+{
+    const int currentFiscalYear =
+        NHKCalendar::getFiscalYear(QDate::currentDate());
+
+    const int oldestFiscalYear =
+        currentFiscalYear - 1;
+
+    for (auto it = m_quarterStartOverrides.begin();
+         it != m_quarterStartOverrides.end();) {
+
+        if (it.key() < oldestFiscalYear) {
+            it = m_quarterStartOverrides.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+
+void Settings::save()
+{
+    // 既存のINI保存処理
+
+    // 不要になった年度別Q開始日補正情報を整理
+    cleanupQuarterStartOverrides();
+
+    // 必要に応じて整理後の補正情報をINIに保存
+}
+
+
 #include <QChar>
 #include <QRegularExpression>
 #include <QString>
