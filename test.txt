@@ -13,6 +13,18 @@
 2015 3/30 6/29 9/28 1/4
 2014 3/31 6/30 9/29 1/5
 
+/home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:397:19: error: redefinition of ‘const QStringList Constants::TRACK_NUMBER_FROM_TITLE_PROGRAM_IDS’
+  397 | const QStringList TRACK_NUMBER_FROM_TITLE_PROGRAM_IDS = {
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/kazuo/cs/CaptureStream2/constants_trackrules.cpp:25:
+/home/kazuo/cs/CaptureStream2/constants_trackrules.h:59:19: note: ‘const QStringList Constants::TRACK_NUMBER_FROM_TITLE_PROGRAM_IDS’ previously defined here
+   59 | const QStringList TRACK_NUMBER_FROM_TITLE_PROGRAM_IDS;
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:681: CMakeFiles/CaptureStream2.dir/constants_trackrules.cpp.o] エラー 1
+make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
+make: *** [Makefile:91: all] エラー 2
+
+
 namespace Constants {
 
 // タイトルからレッスン番号を抽出する対象番組ID
