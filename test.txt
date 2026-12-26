@@ -14,7 +14,55 @@
 2014 3/31 6/30 9/29 1/5
 
 
+// 録音開始位置
+int startIndex = 0;
 
+// 直近N回分が指定されている場合
+if (runtimeConfig.getRecordingPeriod() ==
+    RecordingPeriod::LatestCount) {
+
+    const int count = runtimeConfig.getRecordingCount();
+
+    startIndex = qMax(0, fileList2.count() - count);
+}
+
+for (int j = startIndex; j < fileList2.count(); j++) {
+
+    if (fileList2[j] == "" || fileList2[j] == "null")
+        continue;
+
+    captureStream_json(
+        kouzaList2[j],
+        hdateList2[j],
+        fileList2[j],
+        yearList[j],
+        file_titleList[j],
+        dupnmbList[j],
+        site_id_List[n]
+    );
+}
+
+int startIndex = 0;
+
+if (runtimeConfig.recordingPeriod() == RecordingPeriod::LatestCount) {
+    const int count = runtimeConfig.recordingCount();
+    startIndex = qMax(0, fileList2.count() - count);
+}
+
+for (int j = startIndex; j < fileList2.count(); ++j) {
+    if (fileList2[j] == "" || fileList2[j] == "null")
+        continue;
+
+    captureStream_json(
+        kouzaList2[j],
+        hdateList2[j],
+        fileList2[j],
+        yearList[j],
+        file_titleList[j],
+        dupnmbList[j],
+        site_id_List[n]
+    );
+}
 connect(
     ui->comboBox_recordingCount,
     &QComboBox::currentIndexChanged,
