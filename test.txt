@@ -15,6 +15,64 @@
 
 
 
+// ====== Getter（読み取り専用） ======
+bool flag(const QString& key) const;
+
+QString saveFolder() const;
+QString ffmpegFolder() const;
+QString audioExtension() const;
+
+QString titleFormatAt(int index) const;
+QString fileNameFormatAt(int index) const;
+
+QVector<QString> cliProgramIds() const;
+
+// 録音対象期間
+RecordingPeriod recordingPeriod() const;
+int recordingCount() const;
+
+
+
+
+// ===== 録音対象期間 =====
+recordingPeriod = s.getRecordingPeriod();
+recordingCount  = s.getRecordingCount();
+
+
+// ===== 四半期開始日補正 =====
+m_quarterStartOverrides =
+    s.quarterStartOverrides();
+
+// ===== 録音対象期間 =====
+recordingPeriod = s.getRecordingPeriod();
+recordingCount  = s.getRecordingCount();
+
+
+
+
+// ===== 録音対象期間 =====
+recordingPeriod = s.getRecordingPeriod();
+recordingCount  = s.getRecordingCount();
+
+
+
+
+RecordingPeriod RuntimeConfig::getRecordingPeriod() const
+{
+    return recordingPeriod;
+}
+
+int RuntimeConfig::getRecordingCount() const
+{
+    return recordingCount;
+}
+
+
+
+
+
+
+
 #include "recordingperiod.h"
 
 
