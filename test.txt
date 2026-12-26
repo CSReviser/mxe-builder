@@ -14,22 +14,52 @@
 2014 3/31 6/30 9/29 1/5
 
 
- 33%] Building CXX object CMakeFiles/CaptureStream2.dir/settings.cpp.o
-/home/kazuo/cs/CaptureStream2/settings.cpp: In member function ‘void Settings::load()’:
-/home/kazuo/cs/CaptureStream2/settings.cpp:171:14: error: ‘settings’ was not declared in this scope; did you mean ‘Settings’?
-  171 | int period = settings.value(
-      |              ^~~~~~~~
-      |              Settings
-/home/kazuo/cs/CaptureStream2/settings.cpp: In member function ‘void Settings::save()’:
-/home/kazuo/cs/CaptureStream2/settings.cpp:293:1: error: ‘settings’ was not declared in this scope; did you mean ‘Settings’?
-  293 | settings.setValue(
-      | ^~~~~~~~
-      | Settings
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:345: CMakeFiles/CaptureStream2.dir/settings.cpp.o] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
+// ===== Recording =====
+ini.beginGroup("Recording");
+
+// 録音対象期間
+int period = ini.value(
+    Constants::KEY_RECORDING_PERIOD,
+    static_cast<int>(RecordingPeriodConfig::DEFAULT_PERIOD)
+).toInt();
+
+if (period < static_cast<int>(RecordingPeriod::LatestCount) ||
+    period > static_cast<int>(RecordingPeriod::All)) {
+    period = static_cast<int>(RecordingPeriodConfig::DEFAULT_PERIOD);
+}
+
+recordingPeriod = static_cast<RecordingPeriod>(period);
+
+// 直近の録音回数
+recordingCount = ini.value(
+    Constants::KEY_RECORDING_COUNT,
+    RecordingPeriodConfig::DEFAULT_COUNT
+).toInt();
+
+recordingCount = qBound(
+    RecordingPeriodConfig::MIN_COUNT,
+    recordingCount,
+    RecordingPeriodConfig::MAX_COUNT
+);
+
+ini.endGroup();
 
 
+
+// ===== Recording =====
+ini.beginGroup("Recording");
+
+ini.setValue(
+    Constants::KEY_RECORDING_PERIOD,
+    static_cast<int>(recordingPeriod)
+);
+
+ini.setValue(
+    Constants::KEY_RECORDING_COUNT,
+    recordingCount
+);
+
+ini.endGroup();
 
 
 
