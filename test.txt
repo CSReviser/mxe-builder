@@ -17,6 +17,7 @@
 const QString KEY_RECORDING_PERIOD = "RecordingPeriod";
 const QString KEY_RECORDING_COUNT = "RecordingCount";
 
+recordingperiod.h
 #ifndef RECORDINGPERIOD_H
 #define RECORDINGPERIOD_H
 
