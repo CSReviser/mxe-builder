@@ -14,6 +14,122 @@
 2014 3/31 6/30 9/29 1/5
 
 
+const QString KEY_RECORDING_PERIOD = "RecordingPeriod";
+const QString KEY_RECORDING_COUNT = "RecordingCount";
+
+#ifndef RECORDINGPERIOD_H
+#define RECORDINGPERIOD_H
+
+// 録音対象期間
+enum class RecordingPeriod {
+    LatestCount = 0,  // 直近N回分
+    Last7Days,        // 直近1週間
+    Days7To14,        // 1～2週間前
+    Days14To21,       // 2～3週間前
+    Days21To28,       // 3～4週間前
+    All               // 全期間
+};
+
+namespace RecordingPeriodConfig {
+
+    // デフォルト設定
+    constexpr RecordingPeriod DEFAULT_PERIOD =
+        RecordingPeriod::Last7Days;
+
+    constexpr int DEFAULT_COUNT = 1;
+
+    // 録音回数の指定範囲
+    constexpr int MIN_COUNT = 1;
+    constexpr int MAX_COUNT = 10;
+
+}
+
+#endif // RECORDINGPERIOD_H
+
+
+
+#ifndef RECORDINGPERIOD_H
+#define RECORDINGPERIOD_H
+
+#include <QStringList>
+
+// 録音対象期間
+enum class RecordingPeriod {
+    LatestCount = 0,  // 直近N回分
+    Last7Days,        // 直近1週間
+    Days7To14,        // 1～2週間前
+    Days14To21,       // 2～3週間前
+    Days21To28,       // 3～4週間前
+    All               // 全期間
+};
+
+namespace RecordingPeriodConfig {
+
+    // デフォルト設定
+    constexpr RecordingPeriod DEFAULT_PERIOD =
+        RecordingPeriod::Last7Days;
+
+    constexpr int DEFAULT_COUNT = 1;
+
+    // 録音回数の設定範囲
+    constexpr int MIN_COUNT = 1;
+    constexpr int MAX_COUNT = 10;
+
+    // プルダウン表示項目
+    inline const QStringList PERIOD_ITEMS = {
+        QStringLiteral("直近N回分"),
+        QStringLiteral("直近1週間"),
+        QStringLiteral("1～2週間前"),
+        QStringLiteral("2～3週間前"),
+        QStringLiteral("3～4週間前"),
+        QStringLiteral("全期間")
+    };
+
+    inline const QStringList COUNT_ITEMS = {
+        QStringLiteral("1回"),
+        QStringLiteral("2回"),
+        QStringLiteral("3回"),
+        QStringLiteral("4回"),
+        QStringLiteral("5回"),
+        QStringLiteral("6回"),
+        QStringLiteral("7回"),
+        QStringLiteral("8回"),
+        QStringLiteral("9回"),
+        QStringLiteral("10回")
+    };
+
+}
+
+#endif // RECORDINGPERIOD_H
+
+
+
+ui->comboBoxRecordingPeriod->addItems(
+    RecordingPeriodConfig::PERIOD_ITEMS
+);
+
+ui->comboBoxRecordingCount->addItems(
+    RecordingPeriodConfig::COUNT_ITEMS
+);
+
+const int periodValue = settings.value(
+    Constants::KEY_RECORDING_PERIOD,
+    static_cast<int>(RecordingPeriodConfig::DEFAULT_PERIOD)
+).toInt();
+
+const RecordingPeriod period =
+    (periodValue >= 0 &&
+     periodValue < RecordingPeriodConfig::PERIOD_ITEMS.size())
+        ? static_cast<RecordingPeriod>(periodValue)
+        : RecordingPeriodConfig::DEFAULT_PERIOD;
+
+
+RecordingPeriod recordingPeriod =
+    RecordingPeriodConfig::DEFAULT_PERIOD;
+
+int recordingCount =
+    RecordingPeriodConfig::DEFAULT_COUNT;
+
 namespace Constants {
 
 // タイトルからレッスン番号を抽出する対象番組ID
