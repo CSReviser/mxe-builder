@@ -14,6 +14,62 @@
 2014 3/31 6/30 9/29 1/5
 
 
+// 録音対象期間
+RecordingPeriod recordingPeriod =
+    RecordingPeriodConfig::DEFAULT_PERIOD;
+
+// 直近の録音回数
+int recordingCount =
+    RecordingPeriodConfig::DEFAULT_COUNT;
+
+
+
+// 録音対象期間
+int period = settings.value(
+    Constants::KEY_RECORDING_PERIOD,
+    static_cast<int>(RecordingPeriodConfig::DEFAULT_PERIOD)
+).toInt();
+
+if (period < static_cast<int>(RecordingPeriod::LatestCount) ||
+    period > static_cast<int>(RecordingPeriod::All)) {
+    period = static_cast<int>(RecordingPeriodConfig::DEFAULT_PERIOD);
+}
+
+recordingPeriod = static_cast<RecordingPeriod>(period);
+
+// 直近の録音回数
+recordingCount = settings.value(
+    Constants::KEY_RECORDING_COUNT,
+    RecordingPeriodConfig::DEFAULT_COUNT
+).toInt();
+
+recordingCount = qBound(
+    RecordingPeriodConfig::MIN_COUNT,
+    recordingCount,
+    RecordingPeriodConfig::MAX_COUNT
+);
+
+
+// 録音対象期間
+settings.setValue(
+    Constants::KEY_RECORDING_PERIOD,
+    static_cast<int>(recordingPeriod)
+);
+
+// 直近の録音回数
+settings.setValue(
+    Constants::KEY_RECORDING_COUNT,
+    recordingCount
+);
+
+
+RecordingPeriod getRecordingPeriod() const;
+void setRecordingPeriod(RecordingPeriod period);
+
+int getRecordingCount() const;
+void setRecordingCount(int count);
+
+
 const QString KEY_RECORDING_PERIOD = "RecordingPeriod";
 const QString KEY_RECORDING_COUNT = "RecordingCount";
 
