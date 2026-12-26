@@ -13,27 +13,32 @@
 2015 3/30 6/29 9/28 1/4
 2014 3/31 6/30 9/29 1/5
 
-[  2%] Built target CaptureStream2_autogen
-Consolidate compiler generated dependencies of target CaptureStream2
-[  4%] Building CXX object CMakeFiles/CaptureStream2.dir/CaptureStream2_autogen/mocs_compilation.cpp.o
-In file included from /home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/EWIEGA46WW/../../mainwindow.h:43,
-                 from /home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/EWIEGA46WW/moc_mainwindow.cpp:9,
-                 from /home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/mocs_compilation.cpp:5:
-/home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/EWIEGA46WW/../../runtimeconfig.h:117:32: error: ‘RecordingPeriod RuntimeConfig::recordingPeriod’ conflicts with a previous declaration
-  117 |         RecordingPeriodConfig::DEFAULT_PERIOD;
-      |                                ^~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/EWIEGA46WW/../../runtimeconfig.h:62:21: note: previous declaration ‘RecordingPeriod RuntimeConfig::recordingPeriod() const’
-   62 |     RecordingPeriod recordingPeriod() const;
-      |                     ^~~~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/EWIEGA46WW/../../runtimeconfig.h:121:32: error: ‘int RuntimeConfig::recordingCount’ conflicts with a previous declaration
-  121 |         RecordingPeriodConfig::DEFAULT_COUNT;
-      |                                ^~~~~~~~~~~~~
-/home/kazuo/cs/CaptureStream2/CaptureStream2_autogen/EWIEGA46WW/../../runtimeconfig.h:63:9: note: previous declaration ‘int RuntimeConfig::recordingCount() const’
-   63 |     int recordingCount() const;
-      |         ^~~~~~~~~~~~~~
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:163: CMakeFiles/CaptureStream2.dir/CaptureStream2_autogen/mocs_compilation.cpp.o] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
+
+// 録音対象期間
+RecordingPeriod m_recordingPeriod =
+    RecordingPeriodConfig::DEFAULT_PERIOD;
+
+// 直近の録音回数
+int m_recordingCount =
+    RecordingPeriodConfig::DEFAULT_COUNT;
+
+
+
+RecordingPeriod recordingPeriod() const;
+int recordingCount() const;
+
+
+RecordingPeriod RuntimeConfig::recordingPeriod() const
+{
+    return m_recordingPeriod;
+}
+
+int RuntimeConfig::recordingCount() const
+{
+    return m_recordingCount;
+}
+
+
 
 
 // ====== Getter（読み取り専用） ======
