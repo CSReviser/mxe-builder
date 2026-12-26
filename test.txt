@@ -59,19 +59,6 @@ connect(
 
 
 
-[  4%] Building CXX object CMakeFiles/CaptureStream2.dir/mainwindow.cpp.o
-/home/kazuo/cs/CaptureStream2/mainwindow.cpp: In lambda function:
-/home/kazuo/cs/CaptureStream2/mainwindow.cpp:1777:17: error: ‘this’ was not captured for this lambda function
- 1777 |                 ui->comboBox_recordingCount
-      |                 ^~
-/home/kazuo/cs/CaptureStream2/mainwindow.cpp:1777:17: error: invalid use of non-static data member ‘MainWindow::ui’
-In file included from /home/kazuo/cs/CaptureStream2/mainwindow.cpp:24:
-/home/kazuo/cs/CaptureStream2/mainwindow.h:112:30: note: declared here
-  112 |         Ui::MainWindowClass *ui;
-      |                              ^~
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:275: CMakeFiles/CaptureStream2.dir/mainwindow.cpp.o] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
 
 
 #include "recordingperiod.h"
