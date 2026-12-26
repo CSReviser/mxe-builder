@@ -14,6 +14,34 @@
 2014 3/31 6/30 9/29 1/5
 
 
+class Settings
+{
+public:
+    // 既存の関数宣言
+    void load();
+    void save();
+
+    // 録音対象期間の設定
+    RecordingPeriod getRecordingPeriod() const;
+    void setRecordingPeriod(RecordingPeriod period);
+
+    // 直近の録音回数の設定
+    int getRecordingCount() const;
+    void setRecordingCount(int count);
+
+    // その他の既存メンバー関数
+
+private:
+    // 既存のメンバー変数
+
+    RecordingPeriod recordingPeriod =
+        RecordingPeriodConfig::DEFAULT_PERIOD;
+
+    int recordingCount =
+        RecordingPeriodConfig::DEFAULT_COUNT;
+};
+
+
 // ===== Recording =====
 ini.beginGroup("Recording");
 
