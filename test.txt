@@ -18,10 +18,10 @@
 int startIndex = 0;
 
 // 直近N回分が指定されている場合
-if (runtimeConfig.getRecordingPeriod() ==
+if (runtime.getRecordingPeriod() ==
     RecordingPeriod::LatestCount) {
 
-    const int count = runtimeConfig.getRecordingCount();
+    const int count = runtime.getRecordingCount();
 
     startIndex = qMax(0, fileList2.count() - count);
 }
