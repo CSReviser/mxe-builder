@@ -14,6 +14,39 @@
 2014 3/31 6/30 9/29 1/5
 
 
+
+// =====================================
+// 回数選択
+// =====================================
+ui->comboBox_recordingCount->clear();
+
+const QLocale jpLocale(QLocale::Japanese, QLocale::Japan);
+
+for (int i = RecordingPeriodConfig::MIN_COUNT;
+     i <= RecordingPeriodConfig::MAX_COUNT;
+     ++i) {
+
+    const QString fullWidthNum = jpLocale.toString(i);
+    ui->comboBox_recordingCount->addItem(
+        QString("%1回").arg(fullWidthNum),
+        i // 内部データ（userData）は半角 int のまま保持
+    );
+}
+
+
+
+namespace {
+QString toFullWidthDigits(int value) {
+    QString s = QString::number(value);
+    for (QChar &ch : s) {
+        if (ch >= QLatin1Char('0') && ch <= QLatin1Char('9')) {
+            ch = QChar(u'０' + (ch.unicode() - u'0'));
+        }
+    }
+    return s;
+}
+} // namespace
+
 // 録音開始位置
 int startIndex = 0;
 
