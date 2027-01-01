@@ -17,6 +17,193 @@
 
 
 
+recordingrange.h
+#pragma once
+
+#include "recordingperiod.h"
+
+#include <QStringList>
+
+struct RecordingRange
+{
+    int start = 0;
+    int end = 0;  // 終了位置は含まない
+};
+
+namespace RecordingRangeUtil {
+
+RecordingRange getRecordingRange(
+    RecordingPeriod period,
+    const QStringList& yearList,
+    const QStringList& hdateList,
+    int recordingCount = RecordingPeriodConfig::DEFAULT_COUNT
+);
+
+}
+
+
+recordingrange.cpp
+#include "recordingrange.h"
+
+#include <QDate>
+#include <QtGlobal>
+
+namespace RecordingRangeUtil {
+
+RecordingRange getRecordingRange(
+    RecordingPeriod period,
+    const QStringList& yearList,
+    const QStringList& hdateList,
+    int recordingCount)
+{
+    RecordingRange range;
+
+    // 両リストの共通範囲を使用
+    const int itemCount = qMin(yearList.count(), hdateList.count());
+
+    range.start = 0;
+    range.end = itemCount;
+
+    if (itemCount <= 0) {
+        return range;
+    }
+
+    // 直近N回分
+    if (period == RecordingPeriod::LatestCount) {
+        const int count = qBound(
+            RecordingPeriodConfig::MIN_COUNT,
+            recordingCount,
+            RecordingPeriodConfig::MAX_COUNT
+        );
+
+        range.start = qMax(0, itemCount - count);
+        return range;
+    }
+
+    // 全期間
+    if (period == RecordingPeriod::All) {
+        return range;
+    }
+
+    // PCの実行日を基準にする
+    const QDate today = QDate::currentDate();
+
+    int daysFrom = 0;
+    int daysTo = 7;
+
+    switch (period) {
+    case RecordingPeriod::Last7Days:
+        daysFrom = 0;
+        daysTo = 7;
+        break;
+
+    case RecordingPeriod::Days7To14:
+        daysFrom = 7;
+        daysTo = 14;
+        break;
+
+    case RecordingPeriod::Days14To21:
+        daysFrom = 14;
+        daysTo = 21;
+        break;
+
+    case RecordingPeriod::Days21To28:
+        daysFrom = 21;
+        daysTo = 28;
+        break;
+
+    default:
+        return range;
+    }
+
+    // 対象日付の範囲 [開始日, 終了日)
+    const QDate dateFrom = today.addDays(-daysTo);
+    const QDate dateTo = today.addDays(-daysFrom);
+
+    range.start = itemCount;
+    range.end = itemCount;
+
+    for (int j = 0; j < itemCount; ++j) {
+
+        const int month = hdateList.at(j).left(2).toInt();
+        const int year = yearList.at(j).right(4).toInt();
+        const int day = hdateList.at(j).mid(3, 2).toInt();
+
+        const QDate onair(year, month, day);
+
+        // 不正な日付は対象外
+        if (!onair.isValid()) {
+            continue;
+        }
+
+        if (onair >= dateFrom && onair < dateTo) {
+
+            if (range.start == itemCount) {
+                range.start = j;
+            }
+
+            range.end = j + 1;
+        }
+    }
+
+    return range;
+}
+
+}
+
+#include <QDate>
+
+// range取得後、for文の前
+const RecordingPeriod period = runtime.recordingPeriod();
+const bool isDatePeriod =
+    period == RecordingPeriod::Last7Days ||
+    period == RecordingPeriod::Days7To14 ||
+    period == RecordingPeriod::Days14To21 ||
+    period == RecordingPeriod::Days21To28;
+
+for (int j = range.start; j < range.end; ++j) {
+    if (isDatePeriod) {
+        const int year = yearList.at(j).right(4).toInt();
+        const int month = hdateList.at(j).left(2).toInt();
+        const int day = hdateList.at(j).mid(3, 2).toInt();
+
+        if (!QDate(year, month, day).isValid())
+            continue;
+    }
+
+    if (fileList2[j].isEmpty() || fileList2[j] == "null")
+        continue;
+
+    // 既存の captureStream_json(...) 呼び出し
+}
+
+
+const RecordingRange range =
+    RecordingRangeUtil::getRecordingRange(
+        runtime.recordingPeriod(),
+        yearList,
+        hdateList,
+        runtime.recordingCount()
+    );
+
+for (int j = range.start; j < range.end; ++j) {
+
+    if (fileList2[j].isEmpty() || fileList2[j] == "null") {
+        continue;
+    }
+
+    captureStream_json(
+        kouzaList2[j],
+        hdateList[j],
+        fileList2[j],
+        yearList[j],
+        file_titleList[j],
+        dupnmbList[j],
+        site_id_List[n]
+    );
+}
+
+
      <item row="15" column="0">
       <layout class="QHBoxLayout" name="horizontalLayout_32">
        <item>
