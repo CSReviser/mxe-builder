@@ -14,7 +14,20 @@
 2014 3/31 6/30 9/29 1/5
 
 
+int trackNumber =
+    NHKCalendar::getTrackNumberFromTitle(
+        programId,
+        title
+    );
 
+if (trackNumber == 0) {
+    trackNumber =
+        NHKCalendar::getTrackNumber(
+            programId,
+            broadcastDate,
+            quarterStartOverrides
+        );
+}
 
 
 recordingrange.h
