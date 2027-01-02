@@ -17,20 +17,7 @@ qDebug() << "programId =" << programId << "長さ =" << programId.size();
 qDebug() << "list =" << Constants::TRACK_NUMBER_FROM_TITLE_PROGRAM_IDS;
 
 
-[  4%] Building CXX object CMakeFiles/CaptureStream2.dir/recordingcore.cpp.o
-/home/kazuo/cs/CaptureStream2/recordingcore.cpp: In member function ‘bool RecordingCore::captureStream_json(QString, QString, QString, QString, QString, QString, QString)’:
-/home/kazuo/cs/CaptureStream2/recordingcore.cpp:784:67: error: cannot call member function ‘int NHKCalendar::getTrackNumberFromTitle(const QString&, const QString&)’ without object
-  784 |             int trackNumber = NHKCalendar::getTrackNumberFromTitle(
-      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
-  785 |                         programId,
-      |                         ~~~~~~~~~~                                 
-  786 |                         title
-      |                         ~~~~~                                      
-  787 |                     );
-      |                     ~                                              
-make[2]: *** [CMakeFiles/CaptureStream2.dir/build.make:415: CMakeFiles/CaptureStream2.dir/recordingcore.cpp.o] エラー 1
-make[1]: *** [CMakeFiles/Makefile2:84: CMakeFiles/CaptureStream2.dir/all] エラー 2
-make: *** [Makefile:91: all] エラー 2
+
 
 int trackNumber =
     NHKCalendar::getTrackNumberFromTitle(
